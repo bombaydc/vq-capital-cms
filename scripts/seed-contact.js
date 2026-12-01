@@ -52,7 +52,7 @@ async function ensureSocialMedia(app, tempDir) {
 
 function buildContactData(socialId) {
   return {
-    label: 'Begin a conversation',
+    label: 'Contact us',
     name: 'Capital deserves a direct conversation.',
     description:
       'For public markets, private equity, media enquiries or careers, use the form or contact the relevant team directly.',
@@ -91,7 +91,7 @@ function buildContactData(socialId) {
           'A concise note about the mandate, horizon or question in front of you helps us direct the conversation well.',
         list_items: [
           {
-            name: 'Public markets',
+            name: 'Public Markets',
             button: {
               buttonText: 'investors@valuequest.com',
               type: 'Email-copy',
@@ -100,7 +100,7 @@ function buildContactData(socialId) {
             },
           },
           {
-            name: 'Private equity',
+            name: 'Private Equity',
             button: {
               buttonText: 'private@valuequest.com',
               type: 'Email-copy',
@@ -109,7 +109,7 @@ function buildContactData(socialId) {
             },
           },
           {
-            name: 'Press & media',
+            name: 'Media',
             button: {
               buttonText: 'press@valuequest.com',
               type: 'Email-copy',
@@ -127,7 +127,7 @@ function buildContactData(socialId) {
             },
           },
           {
-            name: 'Telephone',
+            name: 'Call us',
             button: {
               buttonText: '+91 22 6939 4444',
               type: 'Mobile',
@@ -138,7 +138,62 @@ function buildContactData(socialId) {
           {
             name: 'Mumbai office',
             description:
-              'Kohinoor Square Business Park, B-4101/4102/4105, 41st Floor, N. C. Kelkar Marg, Dadar West, Shivaji Park, Mumbai, Maharashtra 400028, India. Visits by appointment.',
+              'Kohinoor Square Business Park, B-4101, 41st Floor, N. C. Kelkar Marg, Dadar West, Shivaji Park, Mumbai, Maharashtra 400028, India.',
+          },
+        ],
+      },
+      {
+        __component: 'common.main-section',
+        label: 'Existing Investors',
+        name: 'Existing Investors',
+        list_items: [
+          {
+            name: 'For AIF',
+            button: {
+              buttonText: 'aif.assist@valuequest.in',
+              type: 'Email-copy',
+              buttonType: 'Primary',
+              buttonLink: 'mailto:aif.assist@valuequest.in',
+            },
+          },
+          {
+            name: 'For PMS',
+            button: {
+              buttonText: 'pms.assist@valuequest.in',
+              type: 'Email-copy',
+              buttonType: 'Primary',
+              buttonLink: 'mailto:pms.assist@valuequest.in',
+            },
+          },
+          {
+            name: 'Principal Officer',
+            description: 'Mr. Ravindra Dharamshi · 022-6992 5500',
+            button: {
+              buttonText: 'legal.compliance@valuequest.in',
+              type: 'Email-copy',
+              buttonType: 'Primary',
+              buttonLink: 'mailto:legal.compliance@valuequest.in',
+            },
+          },
+          {
+            name: 'Compliance Officer',
+            description: 'Mr. Hiten Gala · 022 – 69394444',
+            button: {
+              buttonText: 'Compliance@valuequest.in',
+              type: 'Email-copy',
+              buttonType: 'Primary',
+              buttonLink: 'mailto:Compliance@valuequest.in',
+            },
+          },
+          {
+            name: 'Grievance Officer',
+            description: 'Mr. Hiten Gala · 022 – 69394444 · complaints@valuequest.in',
+            button: {
+              buttonText: 'Compliance@valuequest.in',
+              type: 'Email-copy',
+              buttonType: 'Primary',
+              buttonLink: 'mailto:Compliance@valuequest.in',
+            },
           },
         ],
       },
@@ -148,7 +203,7 @@ function buildContactData(socialId) {
         name: 'Begin a conversation.',
         description: 'Share a few details and we’ll help direct your enquiry to the right team.',
         fieldset_legend: 'How can we help you?',
-        submit_label: 'Submit',
+        submit_label: 'Get in touch',
       },
       {
         __component: 'common.bottom-link',

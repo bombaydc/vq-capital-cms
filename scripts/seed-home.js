@@ -19,27 +19,27 @@ const EXPORT_JSON = process.argv.includes('--export');
 
 const IMAGES = [
   {
-    key: 'skyline',
-    url: 'https://vqcapitalpartners.vercel.app/moodboard/home-skyline-dark.webp',
-    name: 'home-skyline-dark.webp',
-    mime: 'image/webp',
-  },
-  {
-    key: 'arch',
-    url: 'https://vqcapitalpartners.vercel.app/moodboard/home-classical-architecture.webp',
-    name: 'home-classical-architecture.webp',
-    mime: 'image/webp',
-  },
-  {
-    key: 'insight',
-    url: 'https://vqcapitalpartners.vercel.app/vq-insight-patience-v2.png',
-    name: 'vq-insight-patience-v2.png',
+    key: 'harbor',
+    url: 'https://vqcapitalpartners.vercel.app/moodboard/home-harbor-office.png',
+    name: 'home-harbor-office.png',
     mime: 'image/png',
   },
   {
-    key: 'press',
-    url: 'https://vqcapitalpartners.vercel.app/vq-press-note-fundraise-portrait.png',
-    name: 'vq-press-note-fundraise-portrait.png',
+    key: 'sealink',
+    url: 'https://vqcapitalpartners.vercel.app/moodboard/home-mumbai-sea-link.png',
+    name: 'home-mumbai-sea-link.png',
+    mime: 'image/png',
+  },
+  {
+    key: 'insight1',
+    url: 'https://vqcapitalpartners.vercel.app/vq-still-flying-high-nov-2026.png',
+    name: 'vq-still-flying-high-nov-2026.png',
+    mime: 'image/png',
+  },
+  {
+    key: 'insight2',
+    url: 'https://vqcapitalpartners.vercel.app/vq-india-ai-opportunity-oct-2026.png',
+    name: 'vq-india-ai-opportunity-oct-2026.png',
     mime: 'image/png',
   },
   {
@@ -103,24 +103,24 @@ function buildHomeData(uploadedIds) {
         __component: 'common.hero-banner',
         name: 'Where change becomes investible.',
         description:
-          'VQ Capital Partners formerly known as ValueQuest, is a conviction-driven, research-led investment manager across Indian public markets and Private Equity.',
+          'VQ Capital Partners, formerly known as ValueQuest, is a conviction driven, research led investment platform across Indian public and private markets.',
         banners: [
-          ...(uploadedIds.skyline
-            ? [{ desktop_image: uploadedIds.skyline, mobile_image: uploadedIds.skyline }]
+          ...(uploadedIds.harbor
+            ? [{ desktop_image: uploadedIds.harbor, mobile_image: uploadedIds.harbor }]
             : []),
-          ...(uploadedIds.arch
-            ? [{ desktop_image: uploadedIds.arch, mobile_image: uploadedIds.arch }]
+          ...(uploadedIds.sealink
+            ? [{ desktop_image: uploadedIds.sealink, mobile_image: uploadedIds.sealink }]
             : []),
         ],
       },
       {
         __component: 'common.main-section',
-        label: 'What differentiates VQ Capital Partners',
+        label: 'What differentiates us',
         name: 'Investors first. Fund managers later.',
         description:
-          'VQ Capital Partners began by investing its own capital before managing capital for others. That origin continues to shape the investment practice: meaningful positions where conviction is strongest, time for the underlying value to compound, and continued alignment with clients.',
+          'We began by investing our capital before managing capital for others. That origin continues to shape the investment practice: meaningful positions where conviction is strongest, time for the underlying value to compound, and continued alignment with clients.',
         button: {
-          buttonText: 'Explore the investment philosophy',
+          buttonText: 'Investment Philosophy',
           type: 'Internal',
           buttonType: 'Primary',
           buttonLink: '/investment-philosophy',
@@ -145,10 +145,10 @@ function buildHomeData(uploadedIds) {
       },
       {
         __component: 'common.main-section',
-        label: 'VQ Capital Partners as a platform',
+        label: 'Our platform',
         name: 'Research roots. Institutional scale.',
         description:
-          'What began as an independent research practice has developed into a public markets and Private Equity investment platform serving individuals, family offices and institutions. VQ Capital Partners benefits from talent, a regulatory framework, and risk governance developed over decades.',
+          'What began as an independent research practice has developed into a public markets and private equity investment platform serving individuals, family offices and institutions. VQ Capital Partners benefits from talent, a regulatory framework, and risk governance developed over decades.',
         button: {
           buttonText: 'About VQ Capital Partners',
           type: 'Internal',
@@ -157,9 +157,9 @@ function buildHomeData(uploadedIds) {
         },
         stat_items: [
           {
-            stat: '$3.21B',
+            stat: '₹31,388 Cr',
             name: 'Assets under management',
-            description: 'Assets under management · As of 30 June 2026',
+            description: 'Assets under management · As of 31st October 2026',
           },
           {
             stat: '16 years+',
@@ -177,7 +177,7 @@ function buildHomeData(uploadedIds) {
       },
       {
         __component: 'common.main-section',
-        label: 'VQ Capital Partners’ research process',
+        label: 'Our research process',
         name: 'Top-down perspective. Bottom-up precision.',
         description:
           'Top-down research defines the field of opportunity. Bottom-up research determines what deserves capital. Between the two sits a deliberate sequence that turns a broad observation into a specific decision.',
@@ -190,21 +190,21 @@ function buildHomeData(uploadedIds) {
       },
       {
         __component: 'common.insight-section',
-        name: 'Insights',
+        name: 'Latest updates',
         cards: [
           {
-            label: 'Publications',
-            label_value: '17 April 2026 · 4 min read',
-            name: 'Patience is being tested. Conviction will be rewarded.',
+            label: 'Deep dive',
+            label_value: '20 Nov 2026 · 4 min read',
+            name: 'Still Flying High',
             description:
-              'A difficult market asks whether repricing has weakened the long-term case—or improved the opportunity for patient capital.',
-            ...(uploadedIds.insight ? { image: uploadedIds.insight } : {}),
+              'A joint research report by ValueQuest Investment Advisors and Aerospace India Association',
+            ...(uploadedIds.insight1 ? { image: uploadedIds.insight1 } : {}),
             buttons: [
               {
                 buttonText: 'Read more',
-                type: 'Internal',
+                type: 'External',
                 buttonType: 'Primary',
-                buttonLink: '/field-note-07',
+                buttonLink: 'https://www.valuequest.in/still-flying-high/',
               },
               {
                 buttonText: 'See all insights',
@@ -215,25 +215,25 @@ function buildHomeData(uploadedIds) {
             ],
           },
           {
-            label: 'Press coverage',
-            label_value: 'The Economic Times · 18 February 2026',
-            name: 'VQ Capital Partners raises ₹1,500 crore for advanced manufacturing growth.',
+            label: 'Perspective',
+            label_value: '29 Oct 2026 · 5 min read',
+            name: "India's AI Opportunity Beyond the Benchmark",
             description:
-              'The Economic Times reports on VQ Capital Partners’ Private Equity fundraise and its focus on aerospace, defence and energy transition.',
-            ...(uploadedIds.press ? { image: uploadedIds.press } : {}),
+              'India has no Nvidia. That much is obvious. What follows from it is less obvious than the market seems to think.',
+            ...(uploadedIds.insight2 ? { image: uploadedIds.insight2 } : {}),
             buttons: [
               {
                 buttonText: 'Read more',
                 type: 'External',
                 buttonType: 'Primary',
                 buttonLink:
-                  'https://economictimes.indiatimes.com/tech/funding/valuequest-raises-rs-2000-crore-from-domestic-lps-with-eye-on-advanced-manufacturing-growth/articleshow/128477199.cms',
+                  'https://www.valuequest.in/indias-ai-opportunity-beyond-the-benchmark/',
               },
               {
-                buttonText: 'See all news',
+                buttonText: 'See all insights',
                 type: 'Internal',
                 buttonType: 'Secondary',
-                buttonLink: '/in-the-news',
+                buttonLink: '/insights',
               },
             ],
           },

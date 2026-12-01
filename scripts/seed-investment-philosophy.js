@@ -74,7 +74,7 @@ async function ensureMedia(app, uploadService, tempDir, img) {
 
 function buildData(ids) {
   return {
-    label: 'Investment philosophy',
+    label: 'Ethos',
     name: 'Conviction before consensus.',
     description:
       'We identify transformational businesses before they become obvious, through independent research, structural thinking and disciplined execution.',
@@ -112,13 +112,13 @@ function buildData(ids) {
       },
       {
         __component: 'common.steps-section',
-        label: 'The approach',
-        name: 'Investors in principal, not money managers.',
+        label: 'Investment philosophy',
+        name: 'We are investors, not money managers.',
         description:
           'We aim for absolute returns on our corpus, not benchmark relativity. We have skin in the game and we invest for the long term. So our money and interests are aligned with those of our investors.',
         items: [
           {
-            name: 'Identify inflection points in sectors.',
+            name: 'Invest at inflexion points',
             description:
               'Extraordinary wealth is created when large structural themes reshape industries, shift profit pools and create winners. These transitions take a sector from experimental to scalable, from niche to mainstream. We aim to identify them before they show up in reported numbers or become widely accepted by the market.',
           },
@@ -146,62 +146,67 @@ function buildData(ids) {
       },
       {
         __component: 'common.rich-text-section',
-        label: 'The process',
+        label: 'Investment strategy',
         name: 'A dual lens view of opportunity.',
         description:
           '<p>Our approach is thematic yet fundamentally still bottom-up. Top-down, we identify multi-year megatrends before consensus and map sectors and business models most likely to create and retain value. Bottom-up, we find the specific companies with the right to win by evaluating leaders, challengers and disruptors.</p>',
         rich_items: [
           {
-            name: 'Identifying picks and shovels.',
+            name: 'Identifying picks and shovels',
             description:
-              '<p>We continuously track technology curves, cost curves, regulatory and behavioural shifts to tell us when a megatrend has moved from watchlist to investible. We then map its value chain to find the <a href="/picks-and-shovels-economics">picks and shovels</a>: the sectors and business models that will create and retain the most value.</p>',
+              '<p>We continuously track technology curves, cost curves, regulatory and behavioral shifts to identify when a megatrend has moved from watchlist to investible. Then we map its value chain to find the <a href="/picks-and-shovels-economics">picks and shovels</a>, the sectors and business models that will create and retain the most value.</p>',
           },
           {
-            name: 'Passing the SCALE test.',
+            name: 'Passing the SCALE test',
             description:
               '<p>We assess each business for <a href="/scale-framework">SCALE</a> — scalability, competitive advantage, adaptability, long runway and superior execution. This filters a universe of 700 to 800 companies to 15 to 25 high-conviction ideas. Each passes through defined research and investment gates before capital is allocated.</p>',
           },
           {
-            name: 'Earning the right to remain.',
+            name: 'Earning the right to remain',
             description:
               '<p>After investing, every thesis is tested continuously against operating milestones and changing evidence. Portfolios are rebalanced systematically and risk is managed proactively. Every company must keep earning its place consistently in our portfolio.</p>',
+          },
+          {
+            name: 'From universe to conviction',
+            description:
+              '<p>Quality, growth and valuation filters narrow a universe of 700 to 800 companies to a focused portfolio of 15 to 25 high-conviction ideas. Each passes through defined research and investment gates before capital is allocated. Position sizing reflects conviction, liquidity, valuation and downside risk.</p>',
           },
         ],
       },
       {
         __component: 'common.media-section',
         label: 'Case studies',
-        name: 'Defence: from radar to investible.',
+        name: 'Hitachi Energy: Powering the energy transition.',
         description:
-          'VQ Capital Partners began tracking Indian defence in 2015. Strategic importance alone did not justify capital: the sector still carried uncertain timelines, weak working-capital economics and execution risk. The investment conclusion changed only when policy, budgets and procurement reform altered both probability and economic value.',
+          'We tracked the energy transition closely, recognizing that renewable integration and grid modernization were creating a structural bottleneck in power transmission. Yet on trailing metrics, the sector looked prohibitively expensive: heavy upfront capex and near-term margin pressure masked the underlying earnings power.',
         ...(ids.radar ? { desktop_image: ids.radar, mobile_image: ids.radar } : {}),
         items: [
           {
-            name: '2015 — On the radar',
-            description:
-              'Make in India made the sector structurally significant, but the evidence was not yet sufficient for investment.',
-          },
-          {
             name: 'The inflection',
             description:
-              'Domestic-procurement priority, progressive import bans and shorter payment cycles changed the industry’s growth, return and cash-flow profile.',
+              'Rapid adoption of High-Voltage Direct Current (HVDC) technology, backed by a robust backlog pipeline and secular global demand positioned the industry to shift from heavy investment to massive operating leverage.',
           },
           {
             name: 'Where value would move',
             description:
-              'Budget allocation and the capability gap directed the work toward Navy and Air Force equipment rather than the sector in aggregate.',
+              'Industry structure and technological barriers concentrated pricing power and value creation within a tight three-player global oligopoly leading HVDC execution.',
           },
           {
             name: 'Capital after evidence',
             description:
-              'Deployment followed only after the inflection, industry structure and company-level right to win had been established.',
+              'We built our position in December 2023. Buying a global market leader at ~18x forward FY26 EBITDA, before consensus recognized the re-rating.',
+          },
+          {
+            name: 'The outcome',
+            description:
+              'Conviction ahead of reported numbers captured a multi-bagger compounding phase ~6.7x return, driven by ~22% revenue CAGR.',
           },
         ],
         button: {
-          buttonText: 'View all case studies',
+          buttonText: 'View case study',
           type: 'Internal',
           buttonType: 'Primary',
-          buttonLink: '/case-studies',
+          buttonLink: '/case-studies#hitachi-energy',
         },
       },
       {

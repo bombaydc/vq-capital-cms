@@ -53,7 +53,7 @@ function buildAboutData(socialId) {
     label: 'About the firm',
     name: 'Independent research to investment platform.',
     description:
-      'VQ Capital Partners is an Indian public markets and Private Equity investment platform built around independent research, deep conviction and long-duration relationships.',
+      'We are an Indian public and private markets investment platform built around independent research, deep conviction and long-term relationships.',
     seo: {
       metaTitle: 'VQ Capital Partners — Independent investment thinking',
       metaDescription:
@@ -82,19 +82,19 @@ function buildAboutData(socialId) {
       {
         __component: 'common.main-section',
         label: 'The platform',
-        name: 'VQ Capital Partners as an investment platform.',
+        name: 'A research led investment platform.',
         description:
-          'Institutional scale was never an end goal, it was the natural progression of our research-first DNA. As our foundational analysis uncovered opportunities across public markets and Private Equity, institutionalizing risk controls, operational discipline, and compliance became the organic way to execute our conviction.',
+          'Institutional scale was never an end goal, it was the natural progression of our research-first DNA. As our foundational analysis uncovered opportunities across public and private markets, institutionalizing risk controls, operational discipline, and compliance became the organic way to execute our conviction.',
         stat_items: [
           {
-            name: 'Return since inception (VQ Capital Partners Growth)',
+            name: 'Return since inception (VQ Growth)',
             stat: '17.97%',
             description: 'v/s 10.81% BSE 500 TRI',
           },
           {
-            name: 'Assets under management · As of 30 June 2026',
-            stat: '~$3.21B',
-            description: 'Assets under management · As of 30 June 2026',
+            name: 'Assets under management',
+            stat: '~$3.31B',
+            description: 'As of 31 Oct, 2026',
           },
           {
             name: 'Foreign institutional capital',
@@ -115,13 +115,13 @@ function buildAboutData(socialId) {
       },
       {
         __component: 'common.timeline-section',
-        label: 'History',
+        label: 'Our history',
         name: 'The investment platform followed the research.',
         description:
-          'VQ Capital Partners began in the research-house tradition of the mid-1990s. Public markets investing and PMS came first; Category II AIFs extended the platform; private equity expanded the ability to invest alongside businesses through later stages of growth. Each step grew from the same underlying work: understand the change, test the economics and assess the company.',
+          'We started as a research-house in the mid-1990s. Public market investing and PMS came first; Category II AIFs extended the platform; private equity expanded the ability to invest alongside businesses through later stages of growth. Each step grew from the same underlying work: understand the change, test the economics and assess the company.',
         items: [
-          { year: '1995', description: 'ValueQuest in-house research journey begins' },
-          { year: '2010', description: 'ValueQuest 2.0 journey begins with the launch of Growth (PMS)' },
+          { year: '1995', description: 'In-house research journey begins' },
+          { year: '2010', description: 'Growth (PMS) launched' },
           { year: '2014', description: 'Platinum (PMS) launched' },
           { year: '2022', description: 'Our first sovereign wealth fund mandate' },
           { year: '2023', description: 'Launched private equity CAT II SCALE Fund' },
@@ -129,7 +129,7 @@ function buildAboutData(socialId) {
           {
             year: '2025',
             description:
-              'Launched CAT II: SCALE II & Tristar Fund and CAT III: India G.I.F.T. & India Inflexion Fund',
+              'Launched CAT II: SCALE II & Tristar Fund and CAT III: India GIFT & India Inflexion Fund',
           },
           { year: '2026', description: 'Launched Founder’s Conviction Large Value Fund' },
         ],
@@ -143,7 +143,7 @@ function buildAboutData(socialId) {
         grid_items: [
           {
             name: 'Individual investors',
-            description: 'Investors seeking concentrated, research-led public markets ownership.',
+            description: 'Investors seeking concentrated, research-led Public Markets ownership.',
           },
           {
             name: 'Family offices',

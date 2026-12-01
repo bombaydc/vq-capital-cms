@@ -23,7 +23,8 @@
       "type": "enumeration",
       "enum": [
         "Press coverage",
-        "Events"
+        "Events",
+        "Videos"
       ]
     },
     "label": {

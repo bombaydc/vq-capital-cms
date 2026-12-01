@@ -24,7 +24,10 @@
       "enum": [
         "Research papers",
         "Publications",
-        "Thought leadership"
+        "Thought leadership",
+        "Deep Dive",
+        "Perspective",
+        "Case studies"
       ]
     },
     "label": {
