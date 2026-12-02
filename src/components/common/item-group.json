@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_common_item_groups",
+  "info": {
+    "displayName": "Item Group",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "items": {
+      "type": "component",
+      "component": "common.card-item",
+      "repeatable": true
+    }
+  },
+  "config": {}
+}

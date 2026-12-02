@@ -1,0 +1,35 @@
+{
+  "kind": "singleType",
+  "collectionName": "investment_vehicles",
+  "info": {
+    "singularName": "investment-vehicle",
+    "pluralName": "investment-vehicles",
+    "displayName": "Investment Vehicle",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
+    },
+    "content": {
+      "type": "dynamiczone",
+      "components": [
+        "common.grouped-section",
+        "common.main-section",
+        "common.bottom-link"
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "investment_categories",
+  "info": {
+    "singularName": "investment-category",
+    "pluralName": "investment-categories",
+    "displayName": "Investment Category",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name"
+    },
+    "label": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
+    },
+    "content": {
+      "type": "dynamiczone",
+      "components": [
+        "common.hero-banner",
+        "common.quote-section",
+        "common.main-section",
+        "common.grouped-section",
+        "common.steps-section",
+        "common.insight-section",
+        "common.bottom-link"
+      ]
+    }
+  }
+}

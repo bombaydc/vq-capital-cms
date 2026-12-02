@@ -26,6 +26,10 @@
         "images"
       ]
     },
+    "is_video": {
+      "type": "boolean",
+      "default": false
+    },
     "buttons": {
       "type": "component",
       "component": "common.button",

@@ -55,6 +55,44 @@ export interface CommonButton extends Struct.ComponentSchema {
   };
 }
 
+export interface CommonCardItem extends Struct.ComponentSchema {
+  collectionName: 'components_common_card_items';
+  info: {
+    description: '';
+    displayName: 'Card Item';
+  };
+  attributes: {
+    button: Schema.Attribute.Component<'common.button', false>;
+    description: Schema.Attribute.Text;
+    image: Schema.Attribute.Media<'images'>;
+    name: Schema.Attribute.String;
+  };
+}
+
+export interface CommonChartSection extends Struct.ComponentSchema {
+  collectionName: 'components_common_chart_sections';
+  info: {
+    description: 'Interactive performance or investment illustration chart section with JSON data. Sample/Backup JSON: /uploads/samples/chart-data-sample.json';
+    displayName: 'Chart Section';
+  };
+  attributes: {
+    chart_title: Schema.Attribute.String;
+    chart_type: Schema.Attribute.Enumeration<
+      ['categorical_line', 'time_series_line', 'bar']
+    > &
+      Schema.Attribute.DefaultTo<'categorical_line'>;
+    data: Schema.Attribute.JSON;
+    description: Schema.Attribute.Text;
+    footnotes: Schema.Attribute.Text;
+    label: Schema.Attribute.String;
+    name: Schema.Attribute.String;
+    notes_body: Schema.Attribute.Text;
+    notes_button: Schema.Attribute.Component<'common.button', false>;
+    notes_title: Schema.Attribute.String;
+    y_axis_unit: Schema.Attribute.String;
+  };
+}
+
 export interface CommonDynamicSection extends Struct.ComponentSchema {
   collectionName: 'components_common_dynamic_sections';
   info: {
@@ -134,6 +172,21 @@ export interface CommonFormSection extends Struct.ComponentSchema {
   };
 }
 
+export interface CommonGroupedSection extends Struct.ComponentSchema {
+  collectionName: 'components_common_grouped_sections';
+  info: {
+    description: '';
+    displayName: 'Grouped Section';
+  };
+  attributes: {
+    button: Schema.Attribute.Component<'common.button', false>;
+    description: Schema.Attribute.Text;
+    groups: Schema.Attribute.Component<'common.item-group', true>;
+    label: Schema.Attribute.String;
+    name: Schema.Attribute.String;
+  };
+}
+
 export interface CommonHeroBanner extends Struct.ComponentSchema {
   collectionName: 'components_common_hero_banners';
   info: {
@@ -157,6 +210,7 @@ export interface CommonInsightCard extends Struct.ComponentSchema {
     buttons: Schema.Attribute.Component<'common.button', true>;
     description: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
+    is_video: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     label: Schema.Attribute.String;
     label_value: Schema.Attribute.String;
     name: Schema.Attribute.String;
@@ -171,6 +225,18 @@ export interface CommonInsightSection extends Struct.ComponentSchema {
   };
   attributes: {
     cards: Schema.Attribute.Component<'common.insight-card', true>;
+    name: Schema.Attribute.String;
+  };
+}
+
+export interface CommonItemGroup extends Struct.ComponentSchema {
+  collectionName: 'components_common_item_groups';
+  info: {
+    description: '';
+    displayName: 'Item Group';
+  };
+  attributes: {
+    items: Schema.Attribute.Component<'common.card-item', true>;
     name: Schema.Attribute.String;
   };
 }
@@ -404,14 +470,18 @@ declare module '@strapi/strapi' {
       'common.banner-item': CommonBannerItem;
       'common.bottom-link': CommonBottomLink;
       'common.button': CommonButton;
+      'common.card-item': CommonCardItem;
+      'common.chart-section': CommonChartSection;
       'common.dynamic-section': CommonDynamicSection;
       'common.faq': CommonFaq;
       'common.faq-section': CommonFaqSection;
       'common.footer': CommonFooter;
       'common.form-section': CommonFormSection;
+      'common.grouped-section': CommonGroupedSection;
       'common.hero-banner': CommonHeroBanner;
       'common.insight-card': CommonInsightCard;
       'common.insight-section': CommonInsightSection;
+      'common.item-group': CommonItemGroup;
       'common.main-section': CommonMainSection;
       'common.media-section': CommonMediaSection;
       'common.quote-section': CommonQuoteSection;

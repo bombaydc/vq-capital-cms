@@ -706,7 +706,14 @@ export interface ApiInsightInsight extends Struct.CollectionTypeSchema {
       >;
     buttons: Schema.Attribute.Component<'common.button', true>;
     category: Schema.Attribute.Enumeration<
-      ['Research papers', 'Publications', 'Thought leadership']
+      [
+        'Research papers',
+        'Publications',
+        'Thought leadership',
+        'Deep Dive',
+        'Perspective',
+        'Case studies',
+      ]
     >;
     content: Schema.Attribute.DynamicZone<['common.bottom-link']>;
     createdAt: Schema.Attribute.DateTime;
@@ -729,6 +736,51 @@ export interface ApiInsightInsight extends Struct.CollectionTypeSchema {
     seo: Schema.Attribute.Component<'shared.seo', false>;
     slug: Schema.Attribute.UID<'name'>;
     source_button: Schema.Attribute.Component<'common.button', false>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiInvestmentCategoryInvestmentCategory
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'investment_categories';
+  info: {
+    description: '';
+    displayName: 'Investment Category';
+    pluralName: 'investment-categories';
+    singularName: 'investment-category';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    content: Schema.Attribute.DynamicZone<
+      [
+        'common.hero-banner',
+        'common.quote-section',
+        'common.main-section',
+        'common.grouped-section',
+        'common.steps-section',
+        'common.insight-section',
+        'common.bottom-link',
+      ]
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    label: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::investment-category.investment-category'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'name'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -766,6 +818,92 @@ export interface ApiInvestmentPhilosophyInvestmentPhilosophy
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::investment-philosophy.investment-philosophy'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiInvestmentStrategyInvestmentStrategy
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'investment_strategies';
+  info: {
+    description: 'Investment strategy PDP pages and category-linked strategy cards';
+    displayName: 'Investment Strategy';
+    pluralName: 'investment-strategies';
+    singularName: 'investment-strategy';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    content: Schema.Attribute.DynamicZone<
+      [
+        'common.hero-banner',
+        'common.main-section',
+        'common.chart-section',
+        'common.quote-section',
+        'common.grouped-section',
+        'common.steps-section',
+        'common.bottom-link',
+      ]
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    investment_category: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::investment-category.investment-category'
+    >;
+    is_have_internal_page: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<true>;
+    label: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::investment-strategy.investment-strategy'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'name'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiInvestmentVehicleInvestmentVehicle
+  extends Struct.SingleTypeSchema {
+  collectionName: 'investment_vehicles';
+  info: {
+    description: '';
+    displayName: 'Investment Vehicle';
+    pluralName: 'investment-vehicles';
+    singularName: 'investment-vehicle';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    content: Schema.Attribute.DynamicZone<
+      ['common.grouped-section', 'common.main-section', 'common.bottom-link']
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::investment-vehicle.investment-vehicle'
     > &
       Schema.Attribute.Private;
     name: Schema.Attribute.String;
@@ -959,7 +1097,9 @@ export interface ApiNewsItemNewsItem extends Struct.CollectionTypeSchema {
         }
       >;
     buttons: Schema.Attribute.Component<'common.button', true>;
-    category: Schema.Attribute.Enumeration<['Press coverage', 'Events']>;
+    category: Schema.Attribute.Enumeration<
+      ['Press coverage', 'Events', 'Videos']
+    >;
     content: Schema.Attribute.DynamicZone<['common.bottom-link']>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -1913,7 +2053,10 @@ declare module '@strapi/strapi' {
       'api::home.home': ApiHomeHome;
       'api::insight-page.insight-page': ApiInsightPageInsightPage;
       'api::insight.insight': ApiInsightInsight;
+      'api::investment-category.investment-category': ApiInvestmentCategoryInvestmentCategory;
       'api::investment-philosophy.investment-philosophy': ApiInvestmentPhilosophyInvestmentPhilosophy;
+      'api::investment-strategy.investment-strategy': ApiInvestmentStrategyInvestmentStrategy;
+      'api::investment-vehicle.investment-vehicle': ApiInvestmentVehicleInvestmentVehicle;
       'api::lead-contact.lead-contact': ApiLeadContactLeadContact;
       'api::leader.leader': ApiLeaderLeader;
       'api::leadership.leadership': ApiLeadershipLeadership;
