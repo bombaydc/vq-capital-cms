@@ -211,9 +211,8 @@ function createPhoneValidator(field) {
     { [field.name]: "Number must be between 5-15 digits." },
     function (value) {
       if (!value) return true;
-      const countrycode = this.parent.countrycode;
-      const number = parseInt(value);
-      if (isNaN(number)) {
+      const digitsOnly = String(value).replace(/[\s\-()+]/g, "");
+      if (!digitsOnly || !REGEX_CACHE.number.test(digitsOnly)) {
         return this.createError({
           path: this.path,
           message: {
@@ -222,23 +221,23 @@ function createPhoneValidator(field) {
           },
         });
       }
-      const numString = String(value);
-      const normalizedCountryCode = String(countrycode ?? '').replace(/^\+/, '');
-      const normalizedDefaultCountry = String(field?.defaultCountry ?? '91').replace(/^\+/, '');
-      if (
-        normalizedCountryCode === normalizedDefaultCountry &&
-        numString.length != (field?.defaultMobileLength ?? 10)
-      ) {
-        return this.createError({
-          path: this.path,
-          message: {
-            [field.name]: `Enter a valid ${field?.defaultMobileLength ?? 10}-digit ${(field?.title ?? "phone number").toLowerCase()}.`,
-          },
-        });
-      } else if (normalizedCountryCode !== normalizedDefaultCountry) {
-        return numString.length >= 5 && numString.length <= 15;
+      const countrycode = this.parent.countrycode;
+      if (countrycode) {
+        const normalizedCountryCode = String(countrycode).replace(/^\+/, "");
+        const normalizedDefaultCountry = String(field?.defaultCountry ?? "91").replace(/^\+/, "");
+        if (
+          normalizedCountryCode === normalizedDefaultCountry &&
+          digitsOnly.length != (field?.defaultMobileLength ?? 10)
+        ) {
+          return this.createError({
+            path: this.path,
+            message: {
+              [field.name]: `Enter a valid ${field?.defaultMobileLength ?? 10}-digit ${(field?.title ?? "phone number").toLowerCase()}.`,
+            },
+          });
+        }
       }
-      return true;
+      return digitsOnly.length >= 5 && digitsOnly.length <= 15;
     }
   );
 }
@@ -700,9 +699,12 @@ function createCheckboxBooleanValidator(field) {
 }
 
 /**
- * Creates a consent validator (must be true)
+ * Creates a consent validator (must be true when required)
  */
 function createConsentValidator(field) {
+  if (!field?.required) {
+    return yup.boolean().nullable();
+  }
   return yup
     .boolean()
     .required({ [field.name]: `${field.title} is required` })
@@ -881,18 +883,18 @@ module.exports = () => ({
   storeContactForm: async (formData, decrptedFormData, emails = '') => {
     // Store form data in the database
     try {
-      const mobile = decrptedFormData?.mobile ?? decrptedFormData?.number;
-      const queryType = decrptedFormData?.nature ?? decrptedFormData?.query_type ?? null;
+      const mobile = decrptedFormData?.number ?? decrptedFormData?.mobile;
       const details = decrptedFormData?.details ?? decrptedFormData?.message ?? null;
+
+      const hasConsent = decrptedFormData?.consent !== undefined && decrptedFormData?.consent !== null;
+      const consentAccepted = decrptedFormData?.consent === true || decrptedFormData?.consent === "true";
 
       const data = {
         "name": encryptPii(decrptedFormData?.name),
         "email": encryptPii(decrptedFormData?.email),
         "mobile": encryptPii(mobile),
-        "country_code": decrptedFormData?.countrycode ?? null,
-        "country": decrptedFormData?.country ?? null,
-        "query_type": queryType,
         "message": details,
+        "consent": hasConsent ? consentAccepted : false,
         "ipaddress": decrptedFormData?.ipaddress ?? null,
         "referer_url": decrptedFormData?.referer_url ?? null,
         "page_url": decrptedFormData?.page_url ?? null,
@@ -920,10 +922,9 @@ module.exports = () => ({
         const emailData = {
           Name: decrptedFormData.name || '',
           Email: decrptedFormData.email || '',
-          Phone: mobile ? (decrptedFormData.countrycode ?? '') + ' ' + (mobile ?? '') : '',
-          Country: decrptedFormData.country || '',
-          "Nature of Enquiry": queryType || '',
+          Number: mobile || '',
           Details: details || '',
+          ...(hasConsent ? { Consent: consentAccepted ? 'Accepted' : 'Not Accepted' } : {}),
           "Referer URL": decrptedFormData.referer_url || '',
           "Page URL": decrptedFormData.page_url || '',
         };

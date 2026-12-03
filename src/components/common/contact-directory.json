@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_common_contact_directories",
+  "info": {
+    "displayName": "Contact Directory",
+    "description": "Tabbed contact directory section (e.g. New Enquiries & Existing Investors)"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "tabs": {
+      "type": "component",
+      "component": "common.contact-directory-tab",
+      "repeatable": true
+    }
+  },
+  "config": {}
+}

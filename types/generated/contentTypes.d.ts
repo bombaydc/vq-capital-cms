@@ -591,7 +591,7 @@ export interface ApiContactPageContactPage extends Struct.SingleTypeSchema {
   };
   attributes: {
     content: Schema.Attribute.DynamicZone<
-      ['common.main-section', 'common.form-section', 'common.bottom-link']
+      ['common.contact-directory', 'common.form-section', 'common.bottom-link']
     >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -719,6 +719,7 @@ export interface ApiInsightInsight extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    cta_text: Schema.Attribute.String & Schema.Attribute.DefaultTo<'Read more'>;
     description: Schema.Attribute.Text;
     disclaimer: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
@@ -926,8 +927,7 @@ export interface ApiLeadContactLeadContact extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    country: Schema.Attribute.String;
-    country_code: Schema.Attribute.String;
+    consent: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -946,7 +946,6 @@ export interface ApiLeadContactLeadContact extends Struct.CollectionTypeSchema {
     name: Schema.Attribute.Text;
     page_url: Schema.Attribute.Text;
     publishedAt: Schema.Attribute.DateTime;
-    query_type: Schema.Attribute.String;
     referer_url: Schema.Attribute.Text;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -1104,6 +1103,7 @@ export interface ApiNewsItemNewsItem extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    cta_text: Schema.Attribute.String & Schema.Attribute.DefaultTo<'Read more'>;
     description: Schema.Attribute.Text;
     disclaimer: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
@@ -1156,6 +1156,81 @@ export interface ApiNewsroomNewsroom extends Struct.SingleTypeSchema {
     name: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     seo: Schema.Attribute.Component<'shared.seo', false>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiRedirectionRedirection extends Struct.CollectionTypeSchema {
+  collectionName: 'redirections';
+  info: {
+    displayName: 'Redirection';
+    pluralName: 'redirections';
+    singularName: 'redirection';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::redirection.redirection'
+    > &
+      Schema.Attribute.Private;
+    newurl: Schema.Attribute.String & Schema.Attribute.Required;
+    oldurl: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    redirectiontype: Schema.Attribute.Enumeration<
+      ['redirect_301', 'redirect_302']
+    > &
+      Schema.Attribute.DefaultTo<'redirect_301'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiSeoPageSeoPage extends Struct.CollectionTypeSchema {
+  collectionName: 'seo_pages';
+  info: {
+    description: 'Standalone SEO and framework pages (e.g. Picks-and-shovels economics, SCALE framework)';
+    displayName: 'SEO Page';
+    pluralName: 'seo-pages';
+    singularName: 'seo-page';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    content: Schema.Attribute.DynamicZone<
+      [
+        'common.main-section',
+        'common.rich-text-section',
+        'common.faq-section',
+        'common.bottom-link',
+      ]
+    >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
+    label: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::seo-page.seo-page'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    note: Schema.Attribute.Text;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'name'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -2063,6 +2138,8 @@ declare module '@strapi/strapi' {
       'api::legal-page.legal-page': ApiLegalPageLegalPage;
       'api::news-item.news-item': ApiNewsItemNewsItem;
       'api::newsroom.newsroom': ApiNewsroomNewsroom;
+      'api::redirection.redirection': ApiRedirectionRedirection;
+      'api::seo-page.seo-page': ApiSeoPageSeoPage;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::erp-session-manager.erp-known-device': PluginErpSessionManagerErpKnownDevice;

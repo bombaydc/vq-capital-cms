@@ -108,7 +108,7 @@ function portfolioCard(name, href, imageId) {
   };
 }
 
-function buildCategories(ids) {
+function buildCategories(ids, linkedInsightIds) {
   const seo = buildSeo(ids);
 
   return [
@@ -338,52 +338,8 @@ function buildCategories(ids) {
         {
           __component: 'common.insight-section',
           name: 'Insights',
-          cards: [
-            {
-              label: 'Deep dive',
-              label_value: '20 Nov 2026 · 4 min read',
-              name: 'Still Flying High',
-              description:
-                'A joint research report by ValueQuest Investment Advisors and Aerospace India Association',
-              ...(ids.stillFlying ? { image: ids.stillFlying } : {}),
-              buttons: [
-                {
-                  buttonText: 'Read more',
-                  type: 'External',
-                  buttonType: 'Primary',
-                  buttonLink: 'https://www.valuequest.in/still-flying-high/',
-                },
-                {
-                  buttonText: 'See all insights',
-                  type: 'Internal',
-                  buttonType: 'Secondary',
-                  buttonLink: '/insights',
-                },
-              ],
-            },
-            {
-              label: 'Perspective',
-              label_value: '29 Oct 2026 · 5 min read',
-              name: "India's AI Opportunity Beyond the Benchmark",
-              description:
-                'India has no Nvidia. That much is obvious. What follows from it is less obvious than the market seems to think.',
-              ...(ids.indiaAi ? { image: ids.indiaAi } : {}),
-              buttons: [
-                {
-                  buttonText: 'Read more',
-                  type: 'External',
-                  buttonType: 'Primary',
-                  buttonLink: 'https://www.valuequest.in/indias-ai-opportunity-beyond-the-benchmark/',
-                },
-                {
-                  buttonText: 'See all insights',
-                  type: 'Internal',
-                  buttonType: 'Secondary',
-                  buttonLink: '/insights',
-                },
-              ],
-            },
-          ],
+          insights: linkedInsightIds,
+          news_items: [],
         },
         {
           __component: 'common.bottom-link',
@@ -421,7 +377,13 @@ async function run() {
       ids[item.key] = await ensureMedia(app, uploadService, tempDir, item);
     }
 
-    const entries = buildCategories(ids);
+    const { ensureFeaturedInsights } = require(path.join(PROJECT_ROOT, 'scripts/lib/ensure-insights'));
+    const linkedInsightIds = await ensureFeaturedInsights(app, {
+      insight1: ids.stillFlying,
+      insight2: ids.indiaAi,
+    });
+
+    const entries = buildCategories(ids, linkedInsightIds);
 
     for (const entry of entries) {
       const existing = await app.documents('api::investment-category.investment-category').findFirst({

@@ -20,17 +20,12 @@
     "mobile": {
       "type": "text"
     },
-    "country_code": {
-      "type": "string"
-    },
-    "country": {
-      "type": "string"
-    },
-    "query_type": {
-      "type": "string"
-    },
     "message": {
       "type": "text"
+    },
+    "consent": {
+      "type": "boolean",
+      "default": false
     },
     "referer_url": {
       "type": "text"

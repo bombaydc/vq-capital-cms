@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_common_contact_directory_tabs",
+  "info": {
+    "displayName": "Contact Directory Tab",
+    "description": "Tab panel inside the Contact Directory section"
+  },
+  "options": {},
+  "attributes": {
+    "tab_label": {
+      "type": "string"
+    },
+    "items": {
+      "type": "component",
+      "component": "common.contact-directory-item",
+      "repeatable": true
+    }
+  },
+  "config": {}
+}

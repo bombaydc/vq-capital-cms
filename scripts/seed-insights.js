@@ -679,6 +679,7 @@ function buildInsightData(insight, imageId) {
     label_value: insight.label_value,
     description: insight.description,
     is_featured: Boolean(insight.is_featured),
+    cta_text: insight.cta_text || 'Read more',
     ...(imageId ? { image: imageId } : {}),
     buttons: [
       {

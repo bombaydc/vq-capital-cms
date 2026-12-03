@@ -53,10 +53,7 @@ const COLLECTIONS = [
     label: 'Lead Contact',
     icon: User,
     fileSlug: 'lead-contacts',
-    breakdowns: [
-      { key: 'byQueryType', title: 'By Nature of Enquiry' },
-      { key: 'byCountry', title: 'By Country' },
-    ],
+    breakdowns: [],
   },
 ];
 

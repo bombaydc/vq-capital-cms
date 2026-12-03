@@ -12,6 +12,9 @@
     "stat": {
       "type": "string"
     },
+    "alternate_stat": {
+      "type": "string"
+    },
     "description": {
       "type": "text"
     }

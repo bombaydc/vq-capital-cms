@@ -71,7 +71,7 @@ async function downloadImages(tempDir) {
   return downloaded;
 }
 
-function buildHomeData(uploadedIds) {
+function buildHomeData(uploadedIds, linkedInsightIds) {
   return {
     name: 'Home',
     seo: {
@@ -145,10 +145,10 @@ function buildHomeData(uploadedIds) {
       },
       {
         __component: 'common.main-section',
-        label: 'Our platform',
+        label: 'About us',
         name: 'Research roots. Institutional scale.',
         description:
-          'What began as an independent research practice has developed into a public markets and private equity investment platform serving individuals, family offices and institutions. VQ Capital Partners benefits from talent, a regulatory framework, and risk governance developed over decades.',
+          'Our origins in independent research continue to shape how we invest today. Over time, that foundation has evolved into a multi-asset investment platform serving individuals, family offices and institutions.',
         button: {
           buttonText: 'About VQ Capital Partners',
           type: 'Internal',
@@ -158,6 +158,7 @@ function buildHomeData(uploadedIds) {
         stat_items: [
           {
             stat: '₹31,388 Cr',
+            alternate_stat: '~$3.31B',
             name: 'Assets under management',
             description: 'Assets under management · As of 31st October 2026',
           },
@@ -177,10 +178,10 @@ function buildHomeData(uploadedIds) {
       },
       {
         __component: 'common.main-section',
-        label: 'Our research process',
-        name: 'Top-down perspective. Bottom-up precision.',
+        label: 'Our approach',
+        name: 'From broad opportunity to conviction.',
         description:
-          'Top-down research defines the field of opportunity. Bottom-up research determines what deserves capital. Between the two sits a deliberate sequence that turns a broad observation into a specific decision.',
+          'We identify emerging opportunities through macro research, then validate them through bottom-up analysis. The result is a focused approach to capital allocation across investment vehicles.',
         button: {
           buttonText: 'Investment vehicles',
           type: 'Internal',
@@ -191,53 +192,8 @@ function buildHomeData(uploadedIds) {
       {
         __component: 'common.insight-section',
         name: 'Latest updates',
-        cards: [
-          {
-            label: 'Deep dive',
-            label_value: '20 Nov 2026 · 4 min read',
-            name: 'Still Flying High',
-            description:
-              'A joint research report by ValueQuest Investment Advisors and Aerospace India Association',
-            ...(uploadedIds.insight1 ? { image: uploadedIds.insight1 } : {}),
-            buttons: [
-              {
-                buttonText: 'Read more',
-                type: 'External',
-                buttonType: 'Primary',
-                buttonLink: 'https://www.valuequest.in/still-flying-high/',
-              },
-              {
-                buttonText: 'See all insights',
-                type: 'Internal',
-                buttonType: 'Secondary',
-                buttonLink: '/insights',
-              },
-            ],
-          },
-          {
-            label: 'Perspective',
-            label_value: '29 Oct 2026 · 5 min read',
-            name: "India's AI Opportunity Beyond the Benchmark",
-            description:
-              'India has no Nvidia. That much is obvious. What follows from it is less obvious than the market seems to think.',
-            ...(uploadedIds.insight2 ? { image: uploadedIds.insight2 } : {}),
-            buttons: [
-              {
-                buttonText: 'Read more',
-                type: 'External',
-                buttonType: 'Primary',
-                buttonLink:
-                  'https://www.valuequest.in/indias-ai-opportunity-beyond-the-benchmark/',
-              },
-              {
-                buttonText: 'See all insights',
-                type: 'Internal',
-                buttonType: 'Secondary',
-                buttonLink: '/insights',
-              },
-            ],
-          },
-        ],
+        insights: linkedInsightIds,
+        news_items: [],
       },
       {
         __component: 'common.bottom-link',
@@ -300,8 +256,11 @@ async function run() {
       }
     }
 
+    const { ensureFeaturedInsights } = require(path.join(PROJECT_ROOT, 'scripts/lib/ensure-insights'));
+    const linkedInsightIds = await ensureFeaturedInsights(app, uploadedIds);
+
     const existingHome = await app.documents('api::home.home').findFirst({ status: 'published' });
-    const homeData = buildHomeData(uploadedIds);
+    const homeData = buildHomeData(uploadedIds, linkedInsightIds);
 
     if (existingHome && !FORCE) {
       console.log(

@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "redirections",
+  "info": {
+    "singularName": "redirection",
+    "pluralName": "redirections",
+    "displayName": "Redirection"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "redirectiontype": {
+      "type": "enumeration",
+      "default": "redirect_301",
+      "enum": [
+        "redirect_301",
+        "redirect_302"
+      ]
+    },
+    "oldurl": {
+      "type": "string",
+      "required": true
+    },
+    "newurl": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

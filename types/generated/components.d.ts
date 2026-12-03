@@ -93,6 +93,45 @@ export interface CommonChartSection extends Struct.ComponentSchema {
   };
 }
 
+export interface CommonContactDirectory extends Struct.ComponentSchema {
+  collectionName: 'components_common_contact_directories';
+  info: {
+    description: 'Tabbed contact directory section (e.g. New Enquiries & Existing Investors)';
+    displayName: 'Contact Directory';
+  };
+  attributes: {
+    description: Schema.Attribute.Text;
+    label: Schema.Attribute.String;
+    name: Schema.Attribute.String;
+    tabs: Schema.Attribute.Component<'common.contact-directory-tab', true>;
+  };
+}
+
+export interface CommonContactDirectoryItem extends Struct.ComponentSchema {
+  collectionName: 'components_common_contact_directory_items';
+  info: {
+    description: 'Single contact row supporting optional officer/address text and multiple phone/email buttons';
+    displayName: 'Contact Directory Item';
+  };
+  attributes: {
+    buttons: Schema.Attribute.Component<'common.button', true>;
+    description: Schema.Attribute.Text;
+    name: Schema.Attribute.String;
+  };
+}
+
+export interface CommonContactDirectoryTab extends Struct.ComponentSchema {
+  collectionName: 'components_common_contact_directory_tabs';
+  info: {
+    description: 'Tab panel inside the Contact Directory section';
+    displayName: 'Contact Directory Tab';
+  };
+  attributes: {
+    items: Schema.Attribute.Component<'common.contact-directory-item', true>;
+    tab_label: Schema.Attribute.String;
+  };
+}
+
 export interface CommonDynamicSection extends Struct.ComponentSchema {
   collectionName: 'components_common_dynamic_sections';
   info: {
@@ -224,8 +263,12 @@ export interface CommonInsightSection extends Struct.ComponentSchema {
     displayName: 'Insight Section';
   };
   attributes: {
-    cards: Schema.Attribute.Component<'common.insight-card', true>;
+    insights: Schema.Attribute.Relation<'oneToMany', 'api::insight.insight'>;
     name: Schema.Attribute.String;
+    news_items: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::news-item.news-item'
+    >;
   };
 }
 
@@ -350,6 +393,7 @@ export interface CommonStatItem extends Struct.ComponentSchema {
     displayName: 'Stat Item';
   };
   attributes: {
+    alternate_stat: Schema.Attribute.String;
     description: Schema.Attribute.Text;
     name: Schema.Attribute.String;
     stat: Schema.Attribute.String;
@@ -472,6 +516,9 @@ declare module '@strapi/strapi' {
       'common.button': CommonButton;
       'common.card-item': CommonCardItem;
       'common.chart-section': CommonChartSection;
+      'common.contact-directory': CommonContactDirectory;
+      'common.contact-directory-item': CommonContactDirectoryItem;
+      'common.contact-directory-tab': CommonContactDirectoryTab;
       'common.dynamic-section': CommonDynamicSection;
       'common.faq': CommonFaq;
       'common.faq-section': CommonFaqSection;

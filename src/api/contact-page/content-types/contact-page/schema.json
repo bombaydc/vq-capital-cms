@@ -35,7 +35,7 @@
     "content": {
       "type": "dynamiczone",
       "components": [
-        "common.main-section",
+        "common.contact-directory",
         "common.form-section",
         "common.bottom-link"
       ]

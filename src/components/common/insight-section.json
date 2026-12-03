@@ -9,10 +9,15 @@
     "name": {
       "type": "string"
     },
-    "cards": {
-      "type": "component",
-      "component": "common.insight-card",
-      "repeatable": true
+    "insights": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::insight.insight"
+    },
+    "news_items": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::news-item.news-item"
     }
   },
   "config": {}

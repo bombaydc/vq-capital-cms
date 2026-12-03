@@ -54,8 +54,7 @@ function buildContactData(socialId) {
   return {
     label: 'Contact us',
     name: 'Capital deserves a direct conversation.',
-    description:
-      'For public markets, private equity, media enquiries or careers, use the form or contact the relevant team directly.',
+    description: null,
     emails: '',
     form_schema: CONTACT_FORM_SCHEMA,
     seo: {
@@ -84,116 +83,163 @@ function buildContactData(socialId) {
     },
     content: [
       {
-        __component: 'common.main-section',
+        __component: 'common.contact-directory',
         label: 'Contact directory',
         name: 'Choose the right conversation.',
-        description:
-          'A concise note about the mandate, horizon or question in front of you helps us direct the conversation well.',
-        list_items: [
+        description: null,
+        tabs: [
           {
-            name: 'Public Markets',
-            button: {
-              buttonText: 'investors@valuequest.com',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:investors@valuequest.com',
-            },
+            tab_label: 'New Enquiries',
+            items: [
+              {
+                name: 'Public Markets',
+                buttons: [
+                  {
+                    buttonText: 'investors@valuequest.com',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:investors@valuequest.com',
+                  },
+                ],
+              },
+              {
+                name: 'Private Equity',
+                buttons: [
+                  {
+                    buttonText: 'private@valuequest.com',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:private@valuequest.com',
+                  },
+                ],
+              },
+              {
+                name: 'Media',
+                buttons: [
+                  {
+                    buttonText: 'press@valuequest.com',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:press@valuequest.com',
+                  },
+                ],
+              },
+              {
+                name: 'Careers',
+                buttons: [
+                  {
+                    buttonText: 'careers@valuequest.com',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:careers@valuequest.com',
+                  },
+                ],
+              },
+              {
+                name: 'Call us',
+                buttons: [
+                  {
+                    buttonText: '+91 22 6939 4444',
+                    type: 'Mobile',
+                    buttonType: 'Primary',
+                    buttonLink: 'tel:+912269394444',
+                  },
+                ],
+              },
+              {
+                name: 'Mumbai office',
+                description:
+                  'Kohinoor Square Business Park, B-4101, 41st Floor, N. C. Kelkar Marg, Dadar West, Shivaji Park, Mumbai, Maharashtra 400028, India.',
+                buttons: [],
+              },
+            ],
           },
           {
-            name: 'Private Equity',
-            button: {
-              buttonText: 'private@valuequest.com',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:private@valuequest.com',
-            },
-          },
-          {
-            name: 'Media',
-            button: {
-              buttonText: 'press@valuequest.com',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:press@valuequest.com',
-            },
-          },
-          {
-            name: 'Careers',
-            button: {
-              buttonText: 'careers@valuequest.com',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:careers@valuequest.com',
-            },
-          },
-          {
-            name: 'Call us',
-            button: {
-              buttonText: '+91 22 6939 4444',
-              type: 'Mobile',
-              buttonType: 'Primary',
-              buttonLink: 'tel:+912269394444',
-            },
-          },
-          {
-            name: 'Mumbai office',
-            description:
-              'Kohinoor Square Business Park, B-4101, 41st Floor, N. C. Kelkar Marg, Dadar West, Shivaji Park, Mumbai, Maharashtra 400028, India.',
-          },
-        ],
-      },
-      {
-        __component: 'common.main-section',
-        label: 'Existing Investors',
-        name: 'Existing Investors',
-        list_items: [
-          {
-            name: 'For AIF',
-            button: {
-              buttonText: 'aif.assist@valuequest.in',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:aif.assist@valuequest.in',
-            },
-          },
-          {
-            name: 'For PMS',
-            button: {
-              buttonText: 'pms.assist@valuequest.in',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:pms.assist@valuequest.in',
-            },
-          },
-          {
-            name: 'Principal Officer',
-            description: 'Mr. Ravindra Dharamshi · 022-6992 5500',
-            button: {
-              buttonText: 'legal.compliance@valuequest.in',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:legal.compliance@valuequest.in',
-            },
-          },
-          {
-            name: 'Compliance Officer',
-            description: 'Mr. Hiten Gala · 022 – 69394444',
-            button: {
-              buttonText: 'Compliance@valuequest.in',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:Compliance@valuequest.in',
-            },
-          },
-          {
-            name: 'Grievance Officer',
-            description: 'Mr. Hiten Gala · 022 – 69394444 · complaints@valuequest.in',
-            button: {
-              buttonText: 'Compliance@valuequest.in',
-              type: 'Email-copy',
-              buttonType: 'Primary',
-              buttonLink: 'mailto:Compliance@valuequest.in',
-            },
+            tab_label: 'Existing Investors',
+            items: [
+              {
+                name: 'For AIF',
+                buttons: [
+                  {
+                    buttonText: 'aif.assist@valuequest.in',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:aif.assist@valuequest.in',
+                  },
+                ],
+              },
+              {
+                name: 'For PMS',
+                buttons: [
+                  {
+                    buttonText: 'pms.assist@valuequest.in',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:pms.assist@valuequest.in',
+                  },
+                ],
+              },
+              {
+                name: 'Principal Officer',
+                description: 'Mr. Ravindra Dharamshi',
+                buttons: [
+                  {
+                    buttonText: '022-6992 5500',
+                    type: 'Mobile',
+                    buttonType: 'Primary',
+                    buttonLink: 'tel:+912269925500',
+                  },
+                  {
+                    buttonText: 'legal.compliance@valuequest.in',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:legal.compliance@valuequest.in',
+                  },
+                ],
+              },
+              {
+                name: 'Compliance Officer',
+                description: 'Mr. Hiten Gala',
+                buttons: [
+                  {
+                    buttonText: '022 – 69394444',
+                    type: 'Mobile',
+                    buttonType: 'Primary',
+                    buttonLink: 'tel:+912269394444',
+                  },
+                  {
+                    buttonText: 'Compliance@valuequest.in',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:Compliance@valuequest.in',
+                  },
+                ],
+              },
+              {
+                name: 'Grievance Officer',
+                description: 'Mr. Hiten Gala',
+                buttons: [
+                  {
+                    buttonText: '022 – 69394444',
+                    type: 'Mobile',
+                    buttonType: 'Primary',
+                    buttonLink: 'tel:+912269394444',
+                  },
+                  {
+                    buttonText: 'complaints@valuequest.in',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:complaints@valuequest.in',
+                  },
+                  {
+                    buttonText: 'Compliance@valuequest.in',
+                    type: 'Email-copy',
+                    buttonType: 'Primary',
+                    buttonLink: 'mailto:Compliance@valuequest.in',
+                  },
+                ],
+              },
+            ],
           },
         ],
       },
@@ -202,7 +248,7 @@ function buildContactData(socialId) {
         label: 'Enquiry form',
         name: 'Begin a conversation.',
         description: 'Share a few details and we’ll help direct your enquiry to the right team.',
-        fieldset_legend: 'How can we help you?',
+        fieldset_legend: null,
         submit_label: 'Get in touch',
       },
       {

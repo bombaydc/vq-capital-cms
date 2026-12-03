@@ -309,6 +309,7 @@ async function run() {
         label_value: item.label_value,
         description: item.description,
         is_featured: Boolean(item.is_featured),
+        cta_text: item.cta_text || 'Read more',
         ...(imageId ? { image: imageId } : {}),
         buttons: [
           {

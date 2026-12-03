@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_common_contact_directory_items",
+  "info": {
+    "displayName": "Contact Directory Item",
+    "description": "Single contact row supporting optional officer/address text and multiple phone/email buttons"
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "buttons": {
+      "type": "component",
+      "component": "common.button",
+      "repeatable": true
+    }
+  },
+  "config": {}
+}
