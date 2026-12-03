@@ -122,7 +122,7 @@ function buildData(socialId) {
             name: 'OFF-SHORE FUNDS',
             items: [
               linkCard('India GIFT Fund', '/india-gift'),
-              linkCard('SCALE II Offshore Fund', '/scale-private-equity'),
+              linkCard('SCALE II Offshore Fund', '/scale-ii-offshore-fund'),
             ],
           },
         ],

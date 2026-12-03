@@ -192,6 +192,15 @@ function buildCategories(ids, linkedInsightIds) {
                 buttonLink: '/india-inflexion',
               },
             },
+          ],
+        },
+        {
+          __component: 'common.main-section',
+          label: 'Off-shore funds',
+          name: 'Offshore access, same research discipline.',
+          description:
+            'Bridging overseas capital and high-conviction opportunities in Indian Markets. Allowing investors abroad to access evolving economic trends without navigating local entry complexities directly.',
+          grid_items: [
             {
               name: 'India GIFT Fund',
               description: null,
@@ -200,6 +209,16 @@ function buildCategories(ids, linkedInsightIds) {
                 type: 'Internal',
                 buttonType: 'Primary',
                 buttonLink: '/india-gift',
+              },
+            },
+            {
+              name: 'SCALE II Offshore Fund',
+              description: null,
+              button: {
+                buttonText: 'SCALE II Offshore Fund',
+                type: 'Internal',
+                buttonType: 'Primary',
+                buttonLink: '/scale-ii-offshore-fund',
               },
             },
           ],
