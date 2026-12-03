@@ -16,7 +16,6 @@ const FEATURED_INSIGHTS = [
     description:
       'India’s aerospace opportunity, fourteen months on: what has changed, what has not, and where discipline matters most.',
     is_featured: true,
-    cta_text: 'Read more',
     imageKey: 'insight1',
     buttons: [
       {
@@ -36,7 +35,6 @@ const FEATURED_INSIGHTS = [
     description:
       'The absence of an Indian Nvidia does not mean the absence of an Indian opportunity. Ravi Dharamshi on India’s AI opportunity beyond the benchmark.',
     is_featured: false,
-    cta_text: 'Read more',
     imageKey: 'insight2',
     buttons: [
       {

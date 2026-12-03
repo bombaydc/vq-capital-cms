@@ -53,10 +53,6 @@
       "type": "boolean",
       "default": false
     },
-    "cta_text": {
-      "type": "string",
-      "default": "Read more"
-    },
     "author": {
       "type": "string"
     },

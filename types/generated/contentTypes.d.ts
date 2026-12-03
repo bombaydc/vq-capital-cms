@@ -719,7 +719,6 @@ export interface ApiInsightInsight extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    cta_text: Schema.Attribute.String & Schema.Attribute.DefaultTo<'Read more'>;
     description: Schema.Attribute.Text;
     disclaimer: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
@@ -1103,7 +1102,6 @@ export interface ApiNewsItemNewsItem extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    cta_text: Schema.Attribute.String & Schema.Attribute.DefaultTo<'Read more'>;
     description: Schema.Attribute.Text;
     disclaimer: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
