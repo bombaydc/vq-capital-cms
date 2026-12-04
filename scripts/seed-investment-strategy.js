@@ -7,6 +7,8 @@
  *   node scripts/seed-investment-strategy.js            # Create & publish missing entries
  *   node scripts/seed-investment-strategy.js --force    # Overwrite/update & publish all
  *   node scripts/seed-investment-strategy.js --export   # Also export public/uploads/data/investment-strategies.json
+ *   node scripts/seed-investment-strategy.js --force --only=india-gift,scale-ii-offshore-fund --export
+ *                                                       # Only the named slugs; the other entries are not touched
  */
 
 const fs = require('fs');
@@ -16,6 +18,8 @@ const path = require('path');
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const FORCE = process.argv.includes('--force');
 const EXPORT_JSON = process.argv.includes('--export');
+const ONLY_ARG = process.argv.find((arg) => arg.startsWith('--only='));
+const ONLY = ONLY_ARG ? ONLY_ARG.slice('--only='.length).split(',').map((slug) => slug.trim()).filter(Boolean) : null;
 
 const SOCIAL_IMAGE_NAME = 'vq-social-preview.png';
 const SAMPLE_CHART_PATH = path.join(PROJECT_ROOT, 'public/uploads/samples/chart-data-sample.json');
@@ -36,6 +40,46 @@ async function getCategoryMap(app) {
     if (cat.slug) map[cat.slug] = cat.documentId;
   }
   return map;
+}
+
+const contactButton = (buttonText) => ({ buttonText, type: 'Internal', buttonType: 'Primary', buttonLink: '/contact' });
+
+// Highlights: [name, stat, description].
+const statItems = (rows) => rows.map(([name, stat, description]) => ({ name, stat, description }));
+
+// Companies in a group: [name, sector].
+const companies = (rows) => rows.map(([name, description]) => ({ name, description }));
+
+// An offshore fund page: hero, sections, and the "Investment philosophy" link at the end.
+function offshorePage({ name, slug, label, description, categoryId, seo, sections }) {
+  return {
+    name,
+    slug,
+    label,
+    description,
+    is_have_internal_page: true,
+    ...(categoryId ? { investment_category: categoryId } : {}),
+    seo,
+    content: [
+      {
+        __component: 'common.hero-banner',
+        name,
+        description,
+        banners: [{ title: name, description: label }],
+      },
+      ...sections,
+      {
+        __component: 'common.bottom-link',
+        name: 'continue',
+        button: {
+          buttonText: 'Investment philosophy',
+          type: 'Internal',
+          buttonType: 'Primary',
+          buttonLink: '/investment-philosophy',
+        },
+      },
+    ],
+  };
 }
 
 function buildStrategies(socialId, categoryMap, chartSamples) {
@@ -472,6 +516,116 @@ function buildStrategies(socialId, categoryMap, chartSamples) {
       is_have_internal_page: false,
       ...(privateEquityId ? { investment_category: privateEquityId } : {}),
     },
+    // Off-shore funds: the two funds with their own page (Capital Markets "Off-shore funds" cards link to them).
+    offshorePage({
+      name: 'India GIFT Fund',
+      slug: 'india-gift',
+      label: 'Offshore Public Markets / Category III AIF (GIFT IFSC)',
+      description:
+        'An offshore, long-only Indian equity strategy via GIFT City. Built on the GRIP approach and SCALE framework to capture multi-year growth inflections.',
+      categoryId: publicMarketsId,
+      seo: defaultSeo,
+      sections: [
+        {
+          __component: 'common.main-section',
+          label: 'About the strategy',
+          name: 'Conviction at inflection, built for offshore access.',
+          description:
+            'India GIFT Fund is an open-ended, restricted (non-retail) Category III AIF operating out of GIFT IFSC. The strategy focuses on fundamentally sound Indian companies riding structural megatrends where business scale and economics are reaching an inflection point.',
+        },
+        {
+          __component: 'common.main-section',
+          label: 'Portfolio expression',
+          name: 'Built for offshore capital, concentrated for compounding.',
+          description:
+            'A high-conviction portfolio of approximately fifteen to twenty-five companies benchmarked against the MSCI India. Positions reflect deep bottom-up conviction and long-term business trajectory rather than short-term market noise or style-box constraints.',
+          stat_items: statItems([
+            ['Investment horizon', '3–5 Years', 'A rolling view, giving structural megatrends and SCALE inflections time to compound.'],
+            ['Type', 'Flexi-cap', 'Long-only and sector-agnostic, spanning market-cap tiers.'],
+            ['Concentrated portfolio', '15–25 Stocks', 'A focused portfolio benchmarked against the MSCI India.'],
+            ['Structure', 'Category III AIF (GIFT IFSC)', 'Under IFSCA registration (IFSC/AIF3/2024-25/0187).'],
+          ]),
+        },
+        {
+          __component: 'common.main-section',
+          label: 'Access & Disclosures',
+          name: 'Offshore access, confirmed directly.',
+          description:
+            'Eligibility for non-retail / restricted scheme participation, minimum subscription, onboarding mechanics, current NAV, portfolio disclosures, and the applicable Private Placement Memorandum (PPM) should be reviewed directly with ValueQuest.',
+          button: contactButton('Discuss global access'),
+        },
+      ],
+    }),
+    offshorePage({
+      name: 'S.C.A.L.E. II Offshore Fund',
+      slug: 'scale-ii-offshore-fund',
+      label: 'Offshore Public Markets / Category III AIF (GIFT IFSC)',
+      description:
+        'An offshore access route into SCALE Fund II for eligible offshore investors with visible economics and a credible path to scale.',
+      categoryId: publicMarketsId,
+      seo: defaultSeo,
+      sections: [
+        {
+          __component: 'common.main-section',
+          label: 'The strategy',
+          name: 'Offshore investment in growth and late-stage companies.',
+          description:
+            'It applies a long-only, flexi-cap, sector-agnostic approach and the GRIP (Growth at Inflexion Points) style to back companies riding multi-year megatrends and exhibiting SCALE change.',
+        },
+        {
+          __component: 'common.main-section',
+          label: 'Portfolio expression',
+          name: 'Cross-border structures for global mandates.',
+          description:
+            'Positions are evaluated over a long horizon rather than short-term market swings, starting with the picks and shovels within structural megatrends.',
+          stat_items: statItems([
+            ['Investment horizon', '3–5 Years', 'A rolling view, giving megatrends and SCALE inflections time to compound.'],
+            ['Type', 'Flexi-cap', 'Long-only and sector-agnostic Indian equity strategy.'],
+            ['Concentrated portfolio', '15–25 Stocks', 'Concentrated stock selection benchmarked against MSCI India.'],
+            ['Structure', 'Category III AIF', 'Open-ended GIFT IFSC Restricted Scheme (non-retail).'],
+          ]),
+        },
+        {
+          __component: 'common.grouped-section',
+          label: 'Portfolio',
+          name: 'Investee Companies',
+          groups: [
+            {
+              name: 'Late Stage',
+              items: companies([
+                ['Waaree Energies Ltd.', 'Energy Transition'],
+                ['RR Kabel', 'Specialty Manufacturing & Industrials'],
+                ['Zaggle Prepaid Ocean Services Ltd.', 'Fintech'],
+                ['TBO Tek', 'Traveltech'],
+                ['Unimech Aerospace', 'Specialty Manufacturing & Industrials'],
+                ['Solarworld', 'Energy Transition'],
+              ]),
+            },
+            {
+              name: 'Growth Stage',
+              items: companies([
+                ['Jupiter International', 'Energy Transition'],
+                ['Edunetwork Pvt. Ltd. (Rentomojo)', 'Consumer Tech'],
+                ['Sabine Hospitals', 'Pharma & Healthcare'],
+                ['Naffa Innovations (‘Tonetag’)', 'Fintech'],
+                ['Purple Style Labs (Pernia Pop-Up)', 'Consumer'],
+                ['August Jewelry (Melorra)', 'Consumer'],
+                ['Veeda Clinical Research', 'Pharma & Healthcare'],
+                ['Wow Momo Foods', 'Consumer'],
+              ]),
+            },
+          ],
+        },
+        {
+          __component: 'common.main-section',
+          label: 'Access',
+          name: 'Scheme terms and eligibility, confirmed directly.',
+          description:
+            'Reach out for eligibility criteria for the non-retail restricted scheme, share classes, minimums, NAV, and scheme disclosures are subject to jurisdiction and current fund documentation.',
+          button: contactButton('Discuss global access'),
+        },
+      ],
+    }),
     {
       name: 'Tristar Fund',
       slug: 'tristar-fund',
@@ -495,7 +649,11 @@ async function run() {
 
     const socialId = await getSocialMediaId(app);
     const categoryMap = await getCategoryMap(app);
-    const strategies = buildStrategies(socialId, categoryMap, chartSamples);
+    const strategies = buildStrategies(socialId, categoryMap, chartSamples).filter(
+      (item) => !ONLY || ONLY.includes(item.slug)
+    );
+    const unknown = (ONLY ?? []).filter((slug) => !strategies.some((item) => item.slug === slug));
+    if (unknown.length) throw new Error(`Unknown slug in --only: ${unknown.join(', ')}`);
 
     for (const item of strategies) {
       const existing = await app
