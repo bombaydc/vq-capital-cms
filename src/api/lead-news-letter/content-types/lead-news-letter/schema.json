@@ -1,0 +1,30 @@
+{
+  "kind": "collectionType",
+  "collectionName": "lead_news_letters",
+  "info": {
+    "singularName": "lead-news-letter",
+    "pluralName": "lead-news-letters",
+    "displayName": "lead news letter"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "email": {
+      "type": "text"
+    },
+    "referer_url": {
+      "type": "text"
+    },
+    "page_url": {
+      "type": "text"
+    },
+    "ipaddress": {
+      "type": "string"
+    },
+    "email_hash": {
+      "type": "string"
+    }
+  }
+}

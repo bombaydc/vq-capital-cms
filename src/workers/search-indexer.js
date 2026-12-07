@@ -60,8 +60,9 @@ parentPort.on('message', async (task) => {
 async function performSyncMeiliSearch(task) {
     const { syncJSON } = require('./upload-s3');
     const uid = task?.modelName;
-    const contentTypeData = await syncJSON(uid);
-    console.log("uid: ", uid, " action: ", task.action);
+    const locale = task?.data?.locale || task?.data?.entries?.[0]?.locale || task?.params?.locale || null;
+    const contentTypeData = await syncJSON(uid, locale);
+    console.log("uid: ", uid, " locale: ", locale || "all", " action: ", task.action);
     if (!contentTypeData.status || !contentTypeData.data) {
         throw new Error(`JSON sync failed for UID: ${uid} (${contentTypeData.message})`);
     }

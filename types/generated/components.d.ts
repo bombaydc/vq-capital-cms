@@ -192,6 +192,9 @@ export interface CommonFooter extends Struct.ComponentSchema {
     menus: Schema.Attribute.Component<'menu.item', true>;
     message: Schema.Attribute.Text;
     name: Schema.Attribute.String;
+    newsletter_placeholder: Schema.Attribute.String;
+    newsletter_subtitle: Schema.Attribute.String;
+    newsletter_title: Schema.Attribute.String;
   };
 }
 

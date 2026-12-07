@@ -18,5 +18,14 @@ module.exports = {
         middlewares: [],
       },
     },
+    {
+      method: 'POST',
+      path: '/news-letter-form-submission',
+      handler: 'form-submission.newsLetterFormSubmission',
+      config: {
+        policies: [],
+        middlewares: [],
+      },
+    },
   ],
 };

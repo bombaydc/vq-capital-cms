@@ -542,6 +542,7 @@ module.exports = {
   redirection: {
     apiPath: 'api/redirections?populate=*',
     isCollection: true,
+    localized: false,
     jsonFile: 'redirections.json',
   },
   'seo-page': {

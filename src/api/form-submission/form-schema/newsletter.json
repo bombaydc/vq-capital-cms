@@ -1,0 +1,11 @@
+{
+  "email": {
+    "name": "email",
+    "type": "email",
+    "title": "Email",
+    "default": null,
+    "position": 1,
+    "required": true,
+    "placeholder": "Enter your email"
+  }
+}

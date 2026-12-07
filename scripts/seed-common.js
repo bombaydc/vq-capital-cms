@@ -16,10 +16,14 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 const FORCE = process.argv.includes('--force');
 const EXPORT_JSON = process.argv.includes('--export');
 
+const NEWSLETTER_FORM_SCHEMA = require('../src/api/form-submission/form-schema/newsletter.json');
+
 function buildCommonData() {
   return {
     head_script: null,
     body_script: null,
+    emails: '',
+    form_schema: NEWSLETTER_FORM_SCHEMA,
     header_menu: [
       {
         name: 'Home',
@@ -106,6 +110,9 @@ function buildCommonData() {
       message:
         'Independent investment thinking across Indian public markets and Private Equity.',
       location: 'Mumbai, India',
+      newsletter_title: 'Subscribe for VQ Insights',
+      newsletter_subtitle: 'Receive monthly insights right from our research desks.',
+      newsletter_placeholder: 'Enter your email',
       contact_link: {
         buttonText: 'Contact',
         type: 'Internal',
@@ -240,7 +247,10 @@ async function run() {
     app = await createStrapi({ distDir: './dist' }).load();
 
     const commonData = buildCommonData();
-    const existing = await app.documents('api::common.common').findFirst({ status: 'published' });
+    const existing = await app.documents('api::common.common').findFirst({
+      status: 'published',
+      locale: 'en-IN',
+    });
 
     if (existing && !FORCE) {
       console.log(
@@ -249,12 +259,14 @@ async function run() {
     } else if (existing && FORCE) {
       const updated = await app.documents('api::common.common').update({
         documentId: existing.documentId,
+        locale: 'en-IN',
         data: commonData,
         status: 'published',
       });
       console.log(`[seed-common] Updated & published Common (documentId=${updated.documentId})`);
     } else {
       const created = await app.documents('api::common.common').create({
+        locale: 'en-IN',
         data: commonData,
         status: 'published',
       });

@@ -153,4 +153,14 @@ module.exports = {
     });
   },
 
+  /**
+   * Newsletter form submission
+   */
+  async newsLetterFormSubmission(ctx) {
+    return handleFormSubmission(ctx, {
+      singleTypeUid: 'api::common.common',
+      storeFn: 'storeNewsLetterForm',
+    });
+  },
+
 };

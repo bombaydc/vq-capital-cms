@@ -32,6 +32,15 @@
       "type": "component",
       "component": "menu.item",
       "repeatable": true
+    },
+    "newsletter_title": {
+      "type": "string"
+    },
+    "newsletter_subtitle": {
+      "type": "string"
+    },
+    "newsletter_placeholder": {
+      "type": "string"
     }
   },
   "config": {}

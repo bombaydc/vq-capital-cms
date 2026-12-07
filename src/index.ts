@@ -3,6 +3,8 @@ import type { Core } from '@strapi/strapi';
 import searchSync from './lifecycle/search-sync';
 // JS module: Public role access for the contact form + default Contact Page schema.
 import publicAccess from './lifecycle/public-access';
+// JS module: Regional locales (en-IN, en-US) bootstrap.
+import i18nBootstrap from './lifecycle/i18n-bootstrap';
 
 export default {
   /**
@@ -19,6 +21,7 @@ export default {
    * Starts the worker and applies the S3 / GCS bucket CORS policy when a bucket is configured.
    */
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await i18nBootstrap.bootstrap({ strapi });
     await searchSync.bootstrap({ strapi });
     await publicAccess.bootstrap({ strapi });
   },

@@ -12,10 +12,12 @@
  */
 
 const DEFAULT_CONTACT_SCHEMA = require('../api/form-submission/form-schema/inquire.json');
+const DEFAULT_NEWSLETTER_SCHEMA = require('../api/form-submission/form-schema/newsletter.json');
 
 const REVOKED_PUBLIC_ACTIONS = [
   'api::csrf-token.csrf-token.generateToken',
   'api::form-submission.form-submission.contactFormSubmission',
+  'api::form-submission.form-submission.newsLetterFormSubmission',
 ];
 
 async function revokePublicFormAccess(strapi) {
@@ -52,13 +54,29 @@ async function seedContactPage(strapi) {
   strapi.log.info('[public-access] Contact Page form_schema seeded with default VQ fields.');
 }
 
+async function seedCommonNewsletterSchema(strapi) {
+  const uid = 'api::common.common';
+  const common = await strapi.documents(uid).findFirst();
+  const hasSchema = common?.form_schema && Object.keys(common.form_schema).length > 0;
+  if (hasSchema) return;
+
+  if (common) {
+    await strapi.documents(uid).update({ documentId: common.documentId, data: { form_schema: DEFAULT_NEWSLETTER_SCHEMA } });
+  } else {
+    await strapi.documents(uid).create({ data: { form_schema: DEFAULT_NEWSLETTER_SCHEMA, emails: '' } });
+  }
+  strapi.log.info('[public-access] Common form_schema seeded with default Newsletter fields.');
+}
+
 module.exports = {
   REVOKED_PUBLIC_ACTIONS,
   DEFAULT_CONTACT_SCHEMA,
+  DEFAULT_NEWSLETTER_SCHEMA,
   async bootstrap({ strapi }) {
     try {
       await revokePublicFormAccess(strapi);
       await seedContactPage(strapi);
+      await seedCommonNewsletterSchema(strapi);
     } catch (err) {
       strapi.log.error(`[public-access] bootstrap failed: ${err.message}`);
     }

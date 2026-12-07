@@ -945,4 +945,45 @@ module.exports = () => ({
       return { status: false, message: "Error storing form data", error };
     }
   },
+  /**
+  * store Newsletter form in the database and sends notification email
+  * @param {Object} formData - The raw form data
+  * @param {Object} decrptedFormData - The decrypted form data
+  * @param {String} emails - Recipient email addresses
+  * @returns {Object} Storage result with status and message
+  */
+  storeNewsLetterForm: async (formData, decrptedFormData, emails = '') => {
+    try {
+      const data = {
+        "email": encryptPii(decrptedFormData?.email),
+        "ipaddress": decrptedFormData?.ipaddress ?? null,
+        "referer_url": decrptedFormData?.referer_url ?? null,
+        "page_url": decrptedFormData?.page_url ?? null,
+      };
+      data.email_hash = generateHash(decrptedFormData?.email ?? "");
+
+      const entry = await strapi.documents("api::lead-news-letter.lead-news-letter").create({ data, status: 'published' });
+
+      const mappedEmails = emails.split(',').map(email => email.trim()).filter(email => email.length > 0);
+      if (entry && mappedEmails && mappedEmails.length > 0) {
+        const emailData = {
+          Email: decrptedFormData.email || '',
+          "Referer URL": decrptedFormData.referer_url || '',
+          "Page URL": decrptedFormData.page_url || '',
+        };
+        for (const toEmail of mappedEmails) {
+          await sendMail({
+            to: toEmail,
+            template: "contact",
+            subject: 'New News letter form submission',
+            html: '',
+          }, emailData);
+        }
+      }
+      return { status: true, message: "Form data stored successfully", data: entry };
+    } catch (error) {
+      console.error("Error storing form data:", error);
+      return { status: false, message: "Error storing form data", error };
+    }
+  },
 });
