@@ -194,14 +194,21 @@ async function run() {
       }
     }
 
-    // 3. Export all JSONs (data/en-IN/*, data/en-US/*, and root default)
+    // 3. Export all JSONs (data/en-IN/*, data/en-US/*, and root default) + Meilisearch bulk sync if enabled
     if (EXPORT_JSON) {
       const { syncJSON } = require(path.join(PROJECT_ROOT, 'src/workers/upload-s3'));
+      const { syncMeiliPayloads } = require(path.join(PROJECT_ROOT, 'src/workers/search-indexer'));
+      const { isTrue } = require(path.join(PROJECT_ROOT, 'src/utils/optional-deps'));
       const jsonRoutes = require(path.join(PROJECT_ROOT, 'src/workers/json-routes'));
+      const meiliEnabled = isTrue(process.env.MEILI_ENABLE);
+
       for (const key of Object.keys(jsonRoutes)) {
         const uid = `api::${key}.${key}`;
         const res = await syncJSON(uid);
         console.log(`[migrate-i18n] Export ${uid}: ${res.status} (${res.status_code}) -> ${res.fileName}`);
+        if (meiliEnabled && res.status && res.searchable !== false) {
+          await syncMeiliPayloads(res);
+        }
       }
     }
   } finally {

@@ -53,6 +53,10 @@ async function fetchStrapiData(apiPath, isCollection = false) {
         });
 
         if (!response.ok) {
+            // An unpublished single type returns 404 from Strapi REST API — treat as empty snapshot
+            if (response.status === 404) {
+                return { data: null };
+            }
             const errorText = await response.text();
             console.error(`Failed API call to ${fullUrl}:`, errorText);
             throw new Error(`Failed to fetch data from Strapi (${response.status})`);
@@ -79,6 +83,10 @@ async function fetchStrapiData(apiPath, isCollection = false) {
         });
 
         if (!response.ok) {
+            // An unpublished single type returns 404 from Strapi REST API — treat as empty snapshot
+            if (response.status === 404) {
+                return { data: null };
+            }
             const errorText = await response.text();
             console.error(`Failed API call to ${fullUrl}:`, errorText);
             throw new Error(`Failed to fetch data from Strapi (${response.status})`);
@@ -106,7 +114,7 @@ module.exports = {
             }
 
             const provider = getProvider();
-            const { apiPath, isCollection, jsonFile, localized = true } = routeInfo;
+            const { apiPath, isCollection, jsonFile, localized = true, searchable = true } = routeInfo;
             const fileName = jsonFile;
 
             // Non-localized content types (e.g. redirections) export only to data/<fileName>
@@ -123,16 +131,25 @@ module.exports = {
                     message: 'Data fetched and uploaded successfully',
                     resp: uploadResult,
                     data,
+                    localePayloads: [{ locale: null, data }],
+                    localized: false,
+                    searchable: searchable !== false,
                     fileName,
                 };
             }
 
             // Localized content types export to data/<locale>/<fileName> (+ root data/<fileName> for default locale)
             const { locales: configuredLocales, defaultLocale } = await getConfiguredLocales();
-            const localesToExport = targetLocale ? [targetLocale] : configuredLocales;
+            const targetLocales = Array.isArray(targetLocale)
+                ? targetLocale.filter(Boolean)
+                : targetLocale
+                  ? [targetLocale]
+                  : [];
+            const localesToExport = targetLocales.length > 0 ? targetLocales : configuredLocales;
 
             let primaryData = null;
             const uploads = [];
+            const localePayloads = [];
 
             for (const loc of localesToExport) {
                 const localizedPath = appendQuery(apiPath, `locale=${encodeURIComponent(loc)}`);
@@ -151,6 +168,7 @@ module.exports = {
                     contentType: 'application/json',
                 });
                 uploads.push({ locale: loc, resp });
+                localePayloads.push({ locale: loc, data });
 
                 if (loc === defaultLocale || primaryData === null) {
                     primaryData = data;
@@ -172,6 +190,9 @@ module.exports = {
                 message: 'Data fetched and uploaded successfully',
                 resp: uploads[0]?.resp || {},
                 uploads,
+                localePayloads,
+                localized: true,
+                searchable: searchable !== false,
                 data: primaryData,
                 fileName,
             };

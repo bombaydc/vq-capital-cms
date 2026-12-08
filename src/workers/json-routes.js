@@ -7,8 +7,14 @@
  * the search-indexer worker looks the content type up here, calls the Strapi
  * REST API with `apiPath` (STRAPI_API_BASE + STRAPI_API_TOKEN), and writes the
  * response to `uploads/data/<jsonFile>` (local) or `data/<jsonFile>` in the
- * configured bucket. On publish/unpublish the same data is pushed to
- * Meilisearch when MEILI_ENABLE is set (index name = jsonFile without .json).
+ * configured bucket. On publish/unpublish/delete the same data is pushed to
+ * Meilisearch when MEILI_ENABLE is set (unless `searchable: false`).
+ *
+ * Options per route:
+ *   - `localized` (default `true`): `false` exports only `data/<jsonFile>` and
+ *     uses un-suffixed Meilisearch index `<base>`.
+ *   - `searchable` (default `true`): `false` exports the JSON snapshot only and
+ *     skips Meilisearch indexing (e.g. `common`, `redirection`).
  *
  * Key = the content type's singular name (the part after "api::<name>.").
  * Content types with no entry here are skipped.
@@ -241,6 +247,7 @@ module.exports = {
         'populate[footer_menu][populate][menus][populate][items][populate]=*',
       ].join('&'),
     isCollection: false,
+    searchable: false,
     jsonFile: 'common.json',
   },
   career: {
@@ -543,6 +550,7 @@ module.exports = {
     apiPath: 'api/redirections?populate=*',
     isCollection: true,
     localized: false,
+    searchable: false,
     jsonFile: 'redirections.json',
   },
   'seo-page': {
