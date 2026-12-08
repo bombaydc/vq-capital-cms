@@ -39,23 +39,31 @@ const LOCALIZED_UIDS = [
   'api::seo-page.seo-page',
 ];
 
-function cleanForCreate(obj, isRoot = true) {
-  if (Array.isArray(obj)) return obj.map((item) => cleanForCreate(item, false));
+function cleanForCreate(obj, isRoot = true, validRelationDocIds = null) {
+  if (Array.isArray(obj)) {
+    return obj
+      .map((item) => cleanForCreate(item, false, validRelationDocIds))
+      .filter((item) => item !== undefined);
+  }
   if (obj && typeof obj === 'object') {
     // Media object -> return numeric id
     if (!isRoot && 'id' in obj && 'url' in obj && 'mime' in obj) {
       return obj.id;
     }
-    // Populated relation object -> return documentId
+    // Populated relation object -> return documentId (only in Pass 2 when validRelationDocIds is provided)
     if (!isRoot && 'documentId' in obj && !('__component' in obj)) {
-      return obj.documentId;
+      if (!validRelationDocIds) return undefined;
+      return validRelationDocIds.has(obj.documentId) ? obj.documentId : undefined;
     }
     const out = {};
     for (const [k, v] of Object.entries(obj)) {
       if (['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt', 'locale', 'localizations'].includes(k)) {
         continue;
       }
-      out[k] = cleanForCreate(v, false);
+      const cleaned = cleanForCreate(v, false, validRelationDocIds);
+      if (cleaned !== undefined) {
+        out[k] = cleaned;
+      }
     }
     return out;
   }
@@ -117,7 +125,14 @@ async function run() {
       }
     }
 
-    // 2. Clone published en-IN entries into en-US where missing
+    // 2. Two-pass clone of published en-IN entries into en-US where missing:
+    //    Pass 1 creates all en-US entries without cross-document relations so
+    //    collection order never causes `Invalid relations` errors.
+    //    Pass 2 attaches relations once all en-US targets exist.
+    const docsByUid = new Map();
+    const clonedDocIds = new Set();
+    const validEnUsDocIds = new Set();
+
     for (const uid of LOCALIZED_UIDS) {
       const schema = app.getModel(uid);
       const populate = buildDeepPopulate(app, schema);
@@ -127,6 +142,7 @@ async function run() {
         populate,
         limit: 200,
       });
+      docsByUid.set(uid, inDocs);
 
       let cloned = 0;
       for (const doc of inDocs) {
@@ -135,10 +151,12 @@ async function run() {
           locale: 'en-US',
           status: 'published',
         });
-        if (existingUs) continue;
+        if (existingUs) {
+          validEnUsDocIds.add(doc.documentId);
+          continue;
+        }
 
-        const payload = cleanForCreate(doc);
-        // Preserve exact slug if uid field exists
+        const payload = cleanForCreate(doc, true, null);
         if (doc.slug) payload.slug = doc.slug;
 
         await app.documents(uid).update({
@@ -148,8 +166,32 @@ async function run() {
           status: 'published',
         });
         cloned++;
+        clonedDocIds.add(`${uid}:${doc.documentId}`);
+        validEnUsDocIds.add(doc.documentId);
       }
       console.log(`[migrate-i18n] ${uid}: en-IN=${inDocs.length}, cloned to en-US=${cloned}`);
+    }
+
+    // Pass 2: link relations for newly cloned en-US documents
+    if (clonedDocIds.size > 0) {
+      for (const uid of LOCALIZED_UIDS) {
+        const inDocs = docsByUid.get(uid) || [];
+        for (const doc of inDocs) {
+          if (!clonedDocIds.has(`${uid}:${doc.documentId}`)) continue;
+          const payload = cleanForCreate(doc, true, validEnUsDocIds);
+          if (doc.slug) payload.slug = doc.slug;
+          try {
+            await app.documents(uid).update({
+              documentId: doc.documentId,
+              locale: 'en-US',
+              data: payload,
+              status: 'published',
+            });
+          } catch (relErr) {
+            console.warn(`[migrate-i18n] Skipping relations for ${uid} (${doc.documentId}): ${relErr.message}`);
+          }
+        }
+      }
     }
 
     // 3. Export all JSONs (data/en-IN/*, data/en-US/*, and root default)
@@ -171,5 +213,8 @@ run()
   .then(() => process.exit(0))
   .catch((err) => {
     console.error('[migrate-i18n] Failed:', err);
+    if (err?.details?.errors) {
+      console.error('[migrate-i18n] Details:', JSON.stringify(err.details.errors, null, 2));
+    }
     process.exit(1);
   });
