@@ -41,6 +41,18 @@
     },
     "mobile_hash": {
       "type": "string"
+    },
+    "locale": {
+      "type": "string",
+      "default": "en-IN"
+    },
+    "synced": {
+      "type": "boolean",
+      "default": false
+    },
+    "error_count": {
+      "type": "integer",
+      "default": 0
     }
   }
 }

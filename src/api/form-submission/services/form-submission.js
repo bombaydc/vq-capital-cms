@@ -12,7 +12,7 @@ const {
 // makes the Leads export ~31,000x faster per field. See utility/pii-encryption.js.
 const { encryptPii } = require("../../../utility/pii-encryption");
 const { sendMail } = require("../../../utility/send-mail");
-// const sfdcIntegration = require("../../../utility/sfdc-integration");
+const zohoCrm = require("../../../utility/zoho-crm");
 
 const fs = require("fs");
 const path = require("path");
@@ -885,50 +885,44 @@ module.exports = () => ({
     try {
       const mobile = decrptedFormData?.number ?? decrptedFormData?.mobile;
       const details = decrptedFormData?.details ?? decrptedFormData?.message ?? null;
+      const normalizedEmail = typeof decrptedFormData?.email === "string"
+        ? decrptedFormData.email.trim().toLowerCase()
+        : decrptedFormData?.email;
+      const locale = decrptedFormData?.locale || "en-IN";
 
       const hasConsent = decrptedFormData?.consent !== undefined && decrptedFormData?.consent !== null;
       const consentAccepted = decrptedFormData?.consent === true || decrptedFormData?.consent === "true";
 
       const data = {
         "name": encryptPii(decrptedFormData?.name),
-        "email": encryptPii(decrptedFormData?.email),
+        "email": encryptPii(normalizedEmail),
         "mobile": encryptPii(mobile),
         "message": details,
         "consent": hasConsent ? consentAccepted : false,
         "ipaddress": decrptedFormData?.ipaddress ?? null,
         "referer_url": decrptedFormData?.referer_url ?? null,
         "page_url": decrptedFormData?.page_url ?? null,
+        "locale": locale,
+        "synced": false,
+        "error_count": 0,
       }
-      data.email_hash = generateHash(decrptedFormData?.email ?? "");
+      data.email_hash = generateHash(normalizedEmail ?? "");
       data.mobile_hash = generateHash(mobile ?? "");
 
-      // data.sfdc_submit = "false";
-
-      // Submit to SFDC and wait for result before creating entry
-      try {
-        // const sfdcResult = await sfdcIntegration.submitLeadAsync(decrptedFormData);
-        // data.sfdc_submit = sfdcResult;
-      } catch (sfdcError) {
-        // console.error("[SFDC] Error in contact form submission:", sfdcError);
-        // data.sfdc_submit = "false";
-      }
-
       const entry = await strapi.documents("api::lead-contact.lead-contact").create({ data, status: 'published' });
-      // console.log("Entry: ", entry);
       // send mail to admin
       const mappedEmails = emails.split(',').map(email => email.trim()).filter(email => email.length > 0);
       if (entry && mappedEmails && mappedEmails.length > 0) {
         // form details email template
         const emailData = {
           Name: decrptedFormData.name || '',
-          Email: decrptedFormData.email || '',
+          Email: normalizedEmail || '',
           Number: mobile || '',
           Details: details || '',
           ...(hasConsent ? { Consent: consentAccepted ? 'Accepted' : 'Not Accepted' } : {}),
           "Referer URL": decrptedFormData.referer_url || '',
           "Page URL": decrptedFormData.page_url || '',
         };
-        // console.log("Contact form email data:", emailData);
         for (const toEmail of mappedEmails) {
           await sendMail({
             to: toEmail,
@@ -937,8 +931,34 @@ module.exports = () => ({
             html: '', // You can generate HTML content from emailData if needed
           }, emailData);
         }
-        //console.log("Sending email with data:", emailData, entry);
       }
+
+      if (entry && zohoCrm.isEnabled()) {
+        try {
+          const zohoResult = await zohoCrm.insertSingleLead({
+            name: decrptedFormData?.name,
+            email: normalizedEmail,
+            mobile,
+            message: details,
+            consent: hasConsent ? consentAccepted : false,
+            locale,
+            page_url: data.page_url,
+            referer_url: data.referer_url,
+          });
+          if (zohoResult.ok) {
+            await strapi.db.query("api::lead-contact.lead-contact").update({
+              where: { id: entry.id },
+              data: { synced: true },
+            });
+            entry.synced = true;
+          } else {
+            strapi.log.warn(`[zoho-crm] Immediate sync failed for lead id=${entry.id}: ${zohoResult.error}`);
+          }
+        } catch (zohoErr) {
+          strapi.log.warn(`[zoho-crm] Immediate sync error for lead id=${entry.id}: ${zohoErr.message}`);
+        }
+      }
+
       return { status: true, message: "Form data stored successfully", data: entry };
     } catch (error) {
       console.error("Error storing form data:", error);
