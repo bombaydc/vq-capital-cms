@@ -83,6 +83,7 @@ const config: Core.Config.Middlewares = [
     },
   },
   // 'strapi::poweredBy' intentionally removed — VAPT #14.
+  'global::meilisearch-proxy',
   'strapi::query',
   'strapi::body',
   // VAPT #5 — canonicalize email fields (trim + lowercase) on every write.
