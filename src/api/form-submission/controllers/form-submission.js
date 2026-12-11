@@ -20,7 +20,7 @@ const { sanitizeDeep } = require('../../../middlewares/xss-input-sanitizer');
 const PII_KEYS = new Set(['email', 'mobile', 'number', 'name']);
 const ALLOWED_LOCALES = new Set(['en-IN', 'en-US']);
 // Fallback recipients when the page single type has no `emails` set.
-const DEFAULT_NOTIFY_EMAIL = process.env.FORM_NOTIFY_EMAIL || '';
+const DEFAULT_NOTIFY_EMAIL = process.env.FORM_NOTIFY_EMAIL || process.env.TEST_EMAIL || '';
 
 /**
  * Resolve the submission locale from query, body, or decrypted payload.
@@ -142,7 +142,8 @@ async function handleFormSubmission(ctx, { singleTypeUid, storeFn, lenientDecryp
     // After validation passes, sanitize the data for safe storage
     const sanitizedFormData = sanitizeDeep(decrptedFormData);
     sanitizedFormData.locale = locale;
-    const emails = (singleTypeData?.emails ?? DEFAULT_NOTIFY_EMAIL);
+    const configuredEmails = typeof singleTypeData?.emails === 'string' ? singleTypeData.emails.trim() : '';
+    const emails = configuredEmails || DEFAULT_NOTIFY_EMAIL;
 
     const result = await formService[storeFn](formData, sanitizedFormData, emails ?? '');
     if (!(result?.status ?? false)) {

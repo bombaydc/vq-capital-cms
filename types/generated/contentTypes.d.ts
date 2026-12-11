@@ -1319,6 +1319,7 @@ export interface ApiLeadContactLeadContact extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     email: Schema.Attribute.Text;
     email_hash: Schema.Attribute.String;
+    error_count: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     ipaddress: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -1333,6 +1334,7 @@ export interface ApiLeadContactLeadContact extends Struct.CollectionTypeSchema {
     page_url: Schema.Attribute.Text;
     publishedAt: Schema.Attribute.DateTime;
     referer_url: Schema.Attribute.Text;
+    synced: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1356,6 +1358,7 @@ export interface ApiLeadNewsLetterLeadNewsLetter
       Schema.Attribute.Private;
     email: Schema.Attribute.Text;
     email_hash: Schema.Attribute.String;
+    error_count: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     ipaddress: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -1366,6 +1369,7 @@ export interface ApiLeadNewsLetterLeadNewsLetter
     page_url: Schema.Attribute.Text;
     publishedAt: Schema.Attribute.DateTime;
     referer_url: Schema.Attribute.Text;
+    synced: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

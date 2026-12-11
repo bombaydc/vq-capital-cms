@@ -48,6 +48,8 @@ function decryptField(value) {
   return decrypted != null && decrypted !== '' ? decrypted : '-';
 }
 
+const DEFAULT_LOCALES = ['en-IN', 'en-US'];
+
 // ─── Per-collection definitions — data is never merged across these ──────────
 const COLLECTIONS = {
   contact: {
@@ -55,9 +57,9 @@ const COLLECTIONS = {
     table: 'lead_contacts',
     sheetName: 'Contacts',
     fileSlug: 'lead-contacts',
-    breakdowns: [],
+    breakdowns: [{ key: 'byLocale', column: 'lead_locale' }],
     columns: [
-      '#', 'Name', 'Email', 'Number', 'Details', 'Consent',
+      '#', 'Name', 'Email', 'Number', 'Details', 'Consent', 'Locale',
       'Referer URL', 'Page URL', 'IP Address', 'Date & Time (IST)',
     ],
     toRow: (lead, i) => [
@@ -67,6 +69,26 @@ const COLLECTIONS = {
       decryptField(lead.mobile),
       lead.message || '-',
       lead.consent === true ? 'Yes' : lead.consent === false ? 'No' : '-',
+      lead.lead_locale || '-',
+      lead.referer_url || '-',
+      lead.page_url || '-',
+      lead.ipaddress || '-',
+      fmtIstDateTime(lead.createdAt),
+    ],
+  },
+  newsletter: {
+    uid: 'api::lead-news-letter.lead-news-letter',
+    table: 'lead_news_letters',
+    sheetName: 'Newsletter',
+    fileSlug: 'lead-newsletters',
+    breakdowns: [{ key: 'byLocale', column: 'lead_locale' }],
+    columns: [
+      '#', 'Email', 'Locale', 'Referer URL', 'Page URL', 'IP Address', 'Date & Time (IST)',
+    ],
+    toRow: (lead, i) => [
+      i + 1,
+      decryptField(lead.email),
+      lead.lead_locale || '-',
       lead.referer_url || '-',
       lead.page_url || '-',
       lead.ipaddress || '-',
@@ -75,19 +97,27 @@ const COLLECTIONS = {
   },
 };
 
+function buildWhere(start, end, locale) {
+  const where = {
+    createdAt: { $gte: start, $lte: end },
+    publishedAt: { $notNull: true },
+  };
+  if (locale) {
+    where.lead_locale = locale;
+  }
+  return where;
+}
+
 module.exports = ({ strapi }) => ({
   // DB-agnostic (Postgres / MySQL / SQLite): rows are read through Strapi's
   // query engine — which handles datetimes the same way it wrote them — and
   // counted in JS. Only the columns needed for the stats are selected, and the
   // controller caps the range at 366 days, so the row count stays small.
-  async collectionStats(cfg, start, end) {
+  async collectionStats(cfg, start, end, locale = null) {
     const columns = ['createdAt', ...cfg.breakdowns.map((b) => b.column)];
     const rows = await strapi.db.query(cfg.uid).findMany({
       select: columns,
-      where: {
-        createdAt: { $gte: start, $lte: end },
-        publishedAt: { $notNull: true },
-      },
+      where: buildWhere(start, end, locale),
     });
 
     const stats = { total: rows.length, dailyCounts: [] };
@@ -115,12 +145,27 @@ module.exports = ({ strapi }) => ({
     return stats;
   },
 
-  async getStatsForRange({ startDate, endDate }) {
-    const { start, end } = rangeBounds(startDate, endDate);
+  async getAvailableLocales(start, end) {
+    const set = new Set(DEFAULT_LOCALES);
+    for (const cfg of Object.values(COLLECTIONS)) {
+      const rows = await strapi.db.query(cfg.uid).findMany({
+        select: ['lead_locale'],
+        where: buildWhere(start, end, null),
+      });
+      for (const r of rows) {
+        if (r.lead_locale) set.add(r.lead_locale);
+      }
+    }
+    return [...set];
+  },
 
-    const result = { startDate, endDate, total: 0, byType: [] };
+  async getStatsForRange({ startDate, endDate, locale = null }) {
+    const { start, end } = rangeBounds(startDate, endDate);
+    const availableLocales = await this.getAvailableLocales(start, end);
+
+    const result = { startDate, endDate, locale: locale || 'all', availableLocales, total: 0, byType: [] };
     for (const [type, cfg] of Object.entries(COLLECTIONS)) {
-      const stats = await this.collectionStats(cfg, start, end);
+      const stats = await this.collectionStats(cfg, start, end, locale);
       result[type] = stats;
       result.total += stats.total;
       result.byType.push({ type, count: stats.total });
@@ -128,12 +173,9 @@ module.exports = ({ strapi }) => ({
     return result;
   },
 
-  async addCollectionSheet(workbook, cfg, start, end) {
+  async addCollectionSheet(workbook, cfg, start, end, locale = null) {
     const leads = await strapi.db.query(cfg.uid).findMany({
-      where: {
-        createdAt: { $gte: start, $lte: end },
-        publishedAt: { $notNull: true },
-      },
+      where: buildWhere(start, end, locale),
       orderBy: { createdAt: 'asc' },
     });
 
@@ -144,23 +186,24 @@ module.exports = ({ strapi }) => ({
     return leads.length;
   },
 
-  // collection: a COLLECTIONS key (currently only 'contact') → single-sheet workbook for
+  // collection: a COLLECTIONS key → single-sheet workbook for
   // that collection only; null → one workbook, one sheet per collection.
   // Sheets are always per-collection — rows are never merged.
-  async buildRangeExcel({ startDate, endDate, collection = null }) {
+  async buildRangeExcel({ startDate, endDate, collection = null, locale = null }) {
     const { start, end } = rangeBounds(startDate, endDate);
     const workbook = new ExcelJS.Workbook();
+    const localeSuffix = locale ? `-${locale}` : '';
 
     let filename;
     if (collection) {
       const cfg = COLLECTIONS[collection];
-      await this.addCollectionSheet(workbook, cfg, start, end);
-      filename = `${cfg.fileSlug}-${startDate}-to-${endDate}.xlsx`;
+      await this.addCollectionSheet(workbook, cfg, start, end, locale);
+      filename = `${cfg.fileSlug}${localeSuffix}-${startDate}-to-${endDate}.xlsx`;
     } else {
       for (const cfg of Object.values(COLLECTIONS)) {
-        await this.addCollectionSheet(workbook, cfg, start, end);
+        await this.addCollectionSheet(workbook, cfg, start, end, locale);
       }
-      filename = `leads-${startDate}-to-${endDate}.xlsx`;
+      filename = `leads${localeSuffix}-${startDate}-to-${endDate}.xlsx`;
     }
 
     const arrayBuffer = await workbook.xlsx.writeBuffer();

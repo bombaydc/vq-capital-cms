@@ -764,6 +764,24 @@ function dynamicYupSchema(formStructure) {
 }
 
 
+async function syncEntryToZoho({ uid, entry, payload }) {
+  if (!entry || !zohoCrm.isEnabled()) return;
+  try {
+    const zohoResult = await zohoCrm.insertSingleLead(payload);
+    if (zohoResult.ok) {
+      await strapi.db.query(uid).update({
+        where: { id: entry.id },
+        data: { synced: true },
+      });
+      entry.synced = true;
+    } else {
+      strapi.log.warn(`[zoho-crm] Immediate sync failed for ${uid} id=${entry.id}: ${zohoResult.error}`);
+    }
+  } catch (zohoErr) {
+    strapi.log.warn(`[zoho-crm] Immediate sync error for ${uid} id=${entry.id}: ${zohoErr.message}`);
+  }
+}
+
 /**
  * form-submission service
  */
@@ -902,7 +920,7 @@ module.exports = () => ({
         "ipaddress": decrptedFormData?.ipaddress ?? null,
         "referer_url": decrptedFormData?.referer_url ?? null,
         "page_url": decrptedFormData?.page_url ?? null,
-        "locale": locale,
+        "lead_locale": locale,
         "synced": false,
         "error_count": 0,
       }
@@ -920,6 +938,7 @@ module.exports = () => ({
           Number: mobile || '',
           Details: details || '',
           ...(hasConsent ? { Consent: consentAccepted ? 'Accepted' : 'Not Accepted' } : {}),
+          Locale: locale,
           "Referer URL": decrptedFormData.referer_url || '',
           "Page URL": decrptedFormData.page_url || '',
         };
@@ -933,31 +952,21 @@ module.exports = () => ({
         }
       }
 
-      if (entry && zohoCrm.isEnabled()) {
-        try {
-          const zohoResult = await zohoCrm.insertSingleLead({
-            name: decrptedFormData?.name,
-            email: normalizedEmail,
-            mobile,
-            message: details,
-            consent: hasConsent ? consentAccepted : false,
-            locale,
-            page_url: data.page_url,
-            referer_url: data.referer_url,
-          });
-          if (zohoResult.ok) {
-            await strapi.db.query("api::lead-contact.lead-contact").update({
-              where: { id: entry.id },
-              data: { synced: true },
-            });
-            entry.synced = true;
-          } else {
-            strapi.log.warn(`[zoho-crm] Immediate sync failed for lead id=${entry.id}: ${zohoResult.error}`);
-          }
-        } catch (zohoErr) {
-          strapi.log.warn(`[zoho-crm] Immediate sync error for lead id=${entry.id}: ${zohoErr.message}`);
-        }
-      }
+      await syncEntryToZoho({
+        uid: "api::lead-contact.lead-contact",
+        entry,
+        payload: {
+          formType: "contact",
+          name: decrptedFormData?.name,
+          email: normalizedEmail,
+          mobile,
+          message: details,
+          consent: hasConsent ? consentAccepted : false,
+          locale,
+          page_url: data.page_url,
+          referer_url: data.referer_url,
+        },
+      });
 
       return { status: true, message: "Form data stored successfully", data: entry };
     } catch (error) {
@@ -974,20 +983,29 @@ module.exports = () => ({
   */
   storeNewsLetterForm: async (formData, decrptedFormData, emails = '') => {
     try {
+      const normalizedEmail = typeof decrptedFormData?.email === "string"
+        ? decrptedFormData.email.trim().toLowerCase()
+        : decrptedFormData?.email;
+      const locale = decrptedFormData?.locale || "en-IN";
+
       const data = {
-        "email": encryptPii(decrptedFormData?.email),
+        "email": encryptPii(normalizedEmail),
         "ipaddress": decrptedFormData?.ipaddress ?? null,
         "referer_url": decrptedFormData?.referer_url ?? null,
         "page_url": decrptedFormData?.page_url ?? null,
+        "lead_locale": locale,
+        "synced": false,
+        "error_count": 0,
       };
-      data.email_hash = generateHash(decrptedFormData?.email ?? "");
+      data.email_hash = generateHash(normalizedEmail ?? "");
 
       const entry = await strapi.documents("api::lead-news-letter.lead-news-letter").create({ data, status: 'published' });
 
       const mappedEmails = emails.split(',').map(email => email.trim()).filter(email => email.length > 0);
       if (entry && mappedEmails && mappedEmails.length > 0) {
         const emailData = {
-          Email: decrptedFormData.email || '',
+          Email: normalizedEmail || '',
+          Locale: locale,
           "Referer URL": decrptedFormData.referer_url || '',
           "Page URL": decrptedFormData.page_url || '',
         };
@@ -1000,6 +1018,19 @@ module.exports = () => ({
           }, emailData);
         }
       }
+
+      await syncEntryToZoho({
+        uid: "api::lead-news-letter.lead-news-letter",
+        entry,
+        payload: {
+          formType: "newsletter",
+          email: normalizedEmail,
+          locale,
+          page_url: data.page_url,
+          referer_url: data.referer_url,
+        },
+      });
+
       return { status: true, message: "Form data stored successfully", data: entry };
     } catch (error) {
       console.error("Error storing form data:", error);

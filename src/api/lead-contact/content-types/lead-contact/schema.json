@@ -42,7 +42,7 @@
     "mobile_hash": {
       "type": "string"
     },
-    "locale": {
+    "lead_locale": {
       "type": "string",
       "default": "en-IN"
     },

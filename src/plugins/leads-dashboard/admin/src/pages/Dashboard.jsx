@@ -53,7 +53,14 @@ const COLLECTIONS = [
     label: 'Lead Contact',
     icon: User,
     fileSlug: 'lead-contacts',
-    breakdowns: [],
+    breakdowns: [{ key: 'byLocale', title: 'By Locale' }],
+  },
+  {
+    key: 'newsletter',
+    label: 'Lead Newsletter',
+    icon: Mail,
+    fileSlug: 'lead-newsletters',
+    breakdowns: [{ key: 'byLocale', title: 'By Locale' }],
   },
 ];
 
@@ -381,7 +388,7 @@ function CollectionCard({ meta, stats, canExport, exporting, onExport, loading }
               </div>
             </Grid.Item>
           ))}
-          <Grid.Item col={meta.breakdowns.length > 0 ? 4 : 12} s={12} style={{ width: '100%', alignItems: 'flex-start' }}>
+          <Grid.Item col={meta.breakdowns.length === 1 ? 8 : meta.breakdowns.length > 1 ? 4 : 12} s={12} style={{ width: '100%', alignItems: 'flex-start' }}>
             <div style={{ padding: '16px 20px 8px', width: '100%', boxSizing: 'border-box' }}>
               <p style={{
                 margin: '0 0 8px',
@@ -445,6 +452,49 @@ function DateInput({ label, value, min, max, onChange }) {
   );
 }
 
+function LocaleSelect({ label, value, options, onChange }) {
+  const theme = useTheme();
+  const c = theme.colors;
+  const [focused, setFocused] = React.useState(false);
+  return (
+    <Box>
+      <Typography
+        variant="pi"
+        fontWeight="bold"
+        textColor="neutral800"
+        style={{ display: 'block', marginBottom: 4 }}
+      >
+        {label}
+      </Typography>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={{
+          height: 36,
+          padding: '0 12px',
+          border: `1px solid ${focused ? c.primary600 : c.neutral200}`,
+          borderRadius: 4,
+          fontSize: '1.4rem',
+          color: c.neutral800,
+          background: c.neutral0,
+          fontFamily: 'inherit',
+          outline: 'none',
+          cursor: 'pointer',
+          minWidth: 130,
+        }}
+      >
+        <option value="all">All</option>
+        {options.map((loc) => (
+          <option key={loc} value={loc}>{loc}</option>
+        ))}
+      </select>
+    </Box>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function LeadsDashboardPage() {
@@ -452,10 +502,12 @@ export default function LeadsDashboardPage() {
   const params = new URLSearchParams(window.location.search);
   const initStart = isValidDate(params.get('startDate')) ? params.get('startDate') : defaults.startDate;
   const initEnd = isValidDate(params.get('endDate')) ? params.get('endDate') : defaults.endDate;
+  const initLocale = (params.get('locale') || '').trim() || 'all';
 
   const [startDate, setStartDate] = useState(initStart);
   const [endDate, setEndDate] = useState(initEnd);
-  const [appliedRange, setAppliedRange] = useState({ startDate: initStart, endDate: initEnd });
+  const [locale, setLocale] = useState(initLocale);
+  const [appliedRange, setAppliedRange] = useState({ startDate: initStart, endDate: initEnd, locale: initLocale });
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -467,14 +519,15 @@ export default function LeadsDashboardPage() {
   const { allowedActions } = useRBAC(dashboardPermissions.export);
   const canExport = allowedActions.canExport;
 
-  const fetchStats = async (start, end) => {
+  const fetchStats = async (start, end, loc = 'all') => {
     setLoading(true);
     setError(null);
     try {
-      const { data } = await get(`/leads-dashboard/dashboard?startDate=${start}&endDate=${end}`);
+      const localeQuery = loc && loc !== 'all' ? `&locale=${encodeURIComponent(loc)}` : '';
+      const { data } = await get(`/leads-dashboard/dashboard?startDate=${start}&endDate=${end}${localeQuery}`);
       setStats(data);
-      setAppliedRange({ startDate: start, endDate: end });
-      window.history.replaceState({}, '', `/admin/plugins/leads-dashboard?startDate=${start}&endDate=${end}`);
+      setAppliedRange({ startDate: start, endDate: end, locale: loc || 'all' });
+      window.history.replaceState({}, '', `/admin/plugins/leads-dashboard?startDate=${start}&endDate=${end}${localeQuery}`);
     } catch (err) {
       setError(err?.response?.data?.error?.message || err?.message || 'Failed to load stats');
     } finally {
@@ -483,12 +536,19 @@ export default function LeadsDashboardPage() {
   };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { fetchStats(initStart, initEnd); }, []);
+  useEffect(() => { fetchStats(initStart, initEnd, initLocale); }, []);
 
   const handleApply = () => {
     if (!isValidDate(startDate) || !isValidDate(endDate)) { setError('Enter valid dates (YYYY-MM-DD).'); return; }
     if (startDate > endDate) { setError('Start date must be on or before end date.'); return; }
-    fetchStats(startDate, endDate);
+    fetchStats(startDate, endDate, locale);
+  };
+
+  const handleLocaleChange = (nextLocale) => {
+    setLocale(nextLocale);
+    if (isValidDate(startDate) && isValidDate(endDate) && startDate <= endDate) {
+      fetchStats(startDate, endDate, nextLocale);
+    }
   };
 
   // meta null → all collections (one workbook, one sheet per collection);
@@ -513,13 +573,16 @@ export default function LeadsDashboardPage() {
       const token = getToken();
       const base = (window.strapi && window.strapi.backendURL) || '';
       const collectionParam = meta ? `&collection=${meta.key}` : '';
-      const url = `${base}/leads-dashboard/export-range?startDate=${range.startDate}&endDate=${range.endDate}${collectionParam}`;
+      const activeLocale = range.locale && range.locale !== 'all' ? range.locale : null;
+      const localeParam = activeLocale ? `&locale=${encodeURIComponent(activeLocale)}` : '';
+      const localeSlug = activeLocale ? `-${activeLocale}` : '';
+      const url = `${base}/leads-dashboard/export-range?startDate=${range.startDate}&endDate=${range.endDate}${collectionParam}${localeParam}`;
 
       const blob = await fetchExportBlob(url, token);
 
       const filename = meta
-        ? `${meta.fileSlug}-${range.startDate}-to-${range.endDate}.xlsx`
-        : `leads-${range.startDate}-to-${range.endDate}.xlsx`;
+        ? `${meta.fileSlug}${localeSlug}-${range.startDate}-to-${range.endDate}.xlsx`
+        : `leads${localeSlug}-${range.startDate}-to-${range.endDate}.xlsx`;
       const objectUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = objectUrl;
@@ -535,9 +598,13 @@ export default function LeadsDashboardPage() {
     }
   };
 
+  const localeOptions = Array.from(
+    new Set([...(stats?.availableLocales || ['en-IN', 'en-US']), ...(locale !== 'all' ? [locale] : [])])
+  );
   const rangeLabel = `${fmtDisplay(appliedRange.startDate)} – ${fmtDisplay(appliedRange.endDate)}`;
+  const localeLabel = appliedRange.locale && appliedRange.locale !== 'all' ? appliedRange.locale : 'All';
   const subtitle = stats
-    ? `${rangeLabel} · ${stats.total.toLocaleString()} lead${stats.total !== 1 ? 's' : ''}`
+    ? `${rangeLabel} · Locale: ${localeLabel} · ${stats.total.toLocaleString()} lead${stats.total !== 1 ? 's' : ''}`
     : 'Lead statistics and Excel export for any date range';
 
   return (
@@ -554,7 +621,7 @@ export default function LeadsDashboardPage() {
                 startIcon={<Download />}
                 onClick={() => handleExport(null)}
                 loading={exportingKey === 'all'}
-                disabled={loading || exportingKey !== null && exportingKey !== 'all'}
+                disabled={loading || (exportingKey !== null && exportingKey !== 'all') || !stats || stats.total === 0}
                 size="S"
               >
                 Export Excel
@@ -565,9 +632,10 @@ export default function LeadsDashboardPage() {
 
         <Layouts.Action
           startActions={
-            <Flex gap={3} alignItems="flex-end">
+            <Flex gap={3} alignItems="flex-end" wrap="wrap">
               <DateInput label="Start date" value={startDate} max={endDate} onChange={setStartDate} />
               <DateInput label="End date" value={endDate} min={startDate} onChange={setEndDate} />
+              <LocaleSelect label="Locale" value={locale} options={localeOptions} onChange={handleLocaleChange} />
               <Button startIcon={<Filter />} onClick={handleApply} loading={loading} size="S">
                 Apply
               </Button>

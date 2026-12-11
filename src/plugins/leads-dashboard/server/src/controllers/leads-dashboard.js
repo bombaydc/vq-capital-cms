@@ -2,7 +2,15 @@
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // Must match the keys of COLLECTIONS in services/leads-report.js.
-const COLLECTION_KEYS = ['contact'];
+const COLLECTION_KEYS = ['contact', 'newsletter'];
+const LOCALE_RE = /^[a-zA-Z0-9_-]{1,32}$/;
+
+function normalizeLocale(raw) {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'all') return null;
+  return LOCALE_RE.test(trimmed) ? trimmed : null;
+}
 
 function isValidDate(str) {
   if (!ISO_DATE_RE.test(str)) return false;
@@ -43,19 +51,29 @@ function validateDateRange(ctx) {
 module.exports = ({ strapi }) => ({
   async rangeStats(ctx) {
     if (!validateDateRange(ctx)) return;
-    const { startDate, endDate } = ctx.query;
+    const { startDate, endDate, locale } = ctx.query;
+    const normalizedLocale = normalizeLocale(locale);
+    if (locale && locale.trim().toLowerCase() !== 'all' && !normalizedLocale) {
+      ctx.badRequest('Invalid locale filter');
+      return;
+    }
     const stats = await strapi
       .plugin('leads-dashboard')
       .service('leadsReport')
-      .getStatsForRange({ startDate, endDate });
+      .getStatsForRange({ startDate, endDate, locale: normalizedLocale });
     ctx.body = stats;
   },
 
   async exportRange(ctx) {
     if (!validateDateRange(ctx)) return;
-    const { startDate, endDate, collection } = ctx.query;
+    const { startDate, endDate, collection, locale } = ctx.query;
     if (collection !== undefined && !COLLECTION_KEYS.includes(collection)) {
       ctx.badRequest(`collection must be one of: ${COLLECTION_KEYS.join(', ')}`);
+      return;
+    }
+    const normalizedLocale = normalizeLocale(locale);
+    if (locale && locale.trim().toLowerCase() !== 'all' && !normalizedLocale) {
+      ctx.badRequest('Invalid locale filter');
       return;
     }
     const service = strapi.plugin('leads-dashboard').service('leadsReport');
@@ -63,6 +81,7 @@ module.exports = ({ strapi }) => ({
       startDate,
       endDate,
       collection: collection || null,
+      locale: normalizedLocale,
     });
     ctx.set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     ctx.set('Content-Disposition', `attachment; filename="${filename}"`);
