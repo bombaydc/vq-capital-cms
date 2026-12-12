@@ -1,0 +1,32 @@
+{
+  "collectionName": "components_common_search_suggestions",
+  "info": {
+    "displayName": "Search Suggestion",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "category": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "link": {
+      "type": "string"
+    },
+    "is_external": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "config": {}
+}

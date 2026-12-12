@@ -1,0 +1,30 @@
+{
+  "collectionName": "components_common_search_modals",
+  "info": {
+    "displayName": "Search Modal",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "placeholder": {
+      "type": "string"
+    },
+    "suggested_heading": {
+      "type": "string"
+    },
+    "quick_links_heading": {
+      "type": "string"
+    },
+    "suggested_searches": {
+      "type": "component",
+      "component": "common.search-suggestion",
+      "repeatable": true
+    },
+    "quick_links": {
+      "type": "component",
+      "component": "menu.sub-item",
+      "repeatable": true
+    }
+  },
+  "config": {}
+}

@@ -66,6 +66,16 @@
           "localized": true
         }
       }
+    },
+    "search_modal": {
+      "type": "component",
+      "component": "common.search-modal",
+      "repeatable": false,
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
     }
   }
 }
